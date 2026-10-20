@@ -22,6 +22,11 @@
     "rhombus-icons"
     "rhombus-logo"
 
+    ;; `rhombus-pict` brings in `rhombus-slideshow` and so `slideshow-lib`,
+    ;; but not the `raco slideshow` command and `Slideshow` launcher that
+    ;; run a slideshow from the command line or print it to PDF
+    "slideshow-exe"
+
     "drracket-core"
     "xrepl"
     "expeditor"
