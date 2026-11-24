@@ -1,0 +1,81 @@
+#lang rhombus/static
+import:
+  lib("racket/base.rkt")
+  lib("syntax/modread.rkt")
+
+export:
+  search_binding
+
+fun search_binding(
+  o_rhm :: Path,
+  space_sym :: False || Symbol
+) :: (MutableMap.later_of(Symbol, Set),
+      MutableMap.later_of(Symbol, Set)):
+  Closeable.let inp = Port.Input.open_file(o_rhm)
+  inp.locations_enabled(#true)
+  let stx:
+    modread.#{with-module-reading-parameterization}(
+      fun ():
+        base.#{read-syntax}(inp.name(), inp)
+    )
+  let exp_stx:
+    parameterize { base.#{current-load-relative-directory}:
+                     o_rhm.parent(),
+                   base.#{current-namespace}:
+                     base.#{make-base-namespace}() }:
+      base.#{expand}(stx)
+  let intro: if space_sym
+             | base.#{make-interned-syntax-introducer}(space_sym)
+             | fun (x, mode): x
+  let ns_intro = base.#{make-interned-syntax-introducer}(#'#{rhombus/namespace})
+  let uses :: MutableMap.later_of(Symbol, Set) = MutableMap{}
+  let binders :: MutableMap.later_of(Symbol, Set) = MutableMap{}
+  fun maybe_syntax_to_list(stx):
+    if stx is_a Syntax
+    | base.#{syntax->list}(stx)
+    | stx
+  fun search_props(v, for_binders):
+    match v
+    | v :: Identifier:
+        search(v, for_binders)
+    | Pair(fst, rst):
+        search_props(fst, for_binders)
+        search_props(rst, for_binders)
+    | ~else:
+        #void
+  fun search(stx, for_binders):
+    match stx
+    | stx :: Syntax:
+        search_props(base.#{syntax-property}(stx, #'origin), #false)
+        search_props(base.#{syntax-property}(stx, #'#{disappeared-use}), #false)
+        search_props(base.#{syntax-property}(stx, #'#{disappeared-binding}), #true)
+        match stx
+        | id :: Identifier:
+            when base.#{syntax-original?}(stx)
+             && !base.#{syntax-property}(stx, #'#{identifier-as-keyword})
+             && (base.#{bound-identifier=?}(id, intro(id, #'add))
+                   || base.#{bound-identifier=?}(id, ns_intro(id, #'add)))
+            | let ids: if for_binders
+                       | binders
+                       | uses
+              ids[stx.unwrap()] := (ids.maybe[stx.unwrap()] || Set{}) ++ { stx.srcloc() }
+        | _ where Pair(fst, rst) = base.#{syntax-e}(stx):
+            match fst
+            | '#{define-values}' || '#{define-syntaxes}':
+                let rst = maybe_syntax_to_list(rst)
+                let PairList[ids, expr] = rst
+                let PairList[id, ...] = base.#{syntax->list}(ids)
+                Function.pass(search(id, #true), ...)
+                search(expr, #false)
+            | ~else:
+                search(fst, for_binders)
+                search(rst, for_binders)
+        | ~else:
+            #void
+    | Pair(fst, rst):
+        search(fst, for_binders)
+        search(rst, for_binders)
+    | ~else:
+        #void
+  search(exp_stx, #false)
+  values(uses, binders)

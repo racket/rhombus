@@ -1,8 +1,7 @@
-#lang rhombus/and_meta
+#lang rhombus/static/and_meta
 import:
   rhombus/runtime_path
-  lib("racket/base.rkt")
-  lib("syntax/modread.rkt")
+  "search_binding.rhm".search_binding
 
 runtime_path.def def_rhm: "origin-def.rhm"
 runtime_path.def namespace_rhm: "origin-namespace.rhm"
@@ -22,55 +21,10 @@ runtime_path.def key_comp_rhm: "origin-key-comp.rhm"
 runtime_path.def unquote_bind_rhm: "origin-unquote-bind.rhm"
 
 fun check_origins(o_rhm, space_sym, expect :: Map):
-  Closeable.let inp = Port.Input.open_file(o_rhm)
-  let stx:
-    modread.#{with-module-reading-parameterization}(
-      fun ():
-        base.#{read-syntax}(Port.name(inp), inp)
-    )
-  let exp_stx:
-    parameterize { base.#{current-load-relative-directory}:
-                     Path.parent(o_rhm),
-                   base.#{current-namespace}:
-                     base.#{make-base-namespace}() }:
-      base.#{expand}(stx)
-  let intro: if space_sym
-             | base.#{make-interned-syntax-introducer}(space_sym)
-             | fun (x, mode): x
-  let ns_intro = base.#{make-interned-syntax-introducer}(#'#{rhombus/namespace})
-  let origins = MutableMap{}
-  fun search_props(v):
-    cond
-    | v is_a Identifier:
-        search(v)
-    | v is_a Pair:
-        search_props(Pair.first(v))
-        search_props(Pair.rest(v))
-    | ~else:
-        #void
-  fun search(stx):
-    cond
-    | stx is_a Syntax:
-        when stx is_a Identifier
-          && base.#{syntax-original?}(stx)
-          && !stx.property(#'#{identifier-as-keyword})
-          && (base.#{bound-identifier=?}(stx, intro(stx, #'add))
-                || base.#{bound-identifier=?}(stx, ns_intro(stx, #'add)))
-        | origins[stx.unwrap()] := (origins.maybe[stx.unwrap()] || Set{}) ++ { stx.srcloc() }
-        search_props(base.#{syntax-property}(stx, #'origin))
-        search_props(base.#{syntax-property}(stx, #'#{disappeared-use}))
-        // need to search bindings for uses, but don't add bindings
-        search_props(base.#{syntax-property}(stx, #'#{disappeared-binding}))
-        search(base.#{syntax-e}(stx))
-    | stx is_a Pair:
-        search(Pair.first(stx))
-        search(Pair.rest(stx))
-    | ~else:
-        #void
-  search(exp_stx)
+  let (binders, uses) = search_binding(o_rhm, space_sym)
   for ((sym, n) in expect):
     check:
-      [sym, origins.maybe[sym]?.length()]
+      [sym, ((binders.maybe[sym] || Set{}) ++ (uses.maybe[sym] || Set{})).length()]
       ~is [sym, n]
 
 check_origins(def_rhm,

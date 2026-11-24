@@ -1,0 +1,82 @@
+#lang rhombus/static/and_meta
+import:
+  rhombus/runtime_path
+  "search_binding.rhm".search_binding
+
+runtime_path.def fun_rhm: "binder-fun.rhm"
+runtime_path.def operator_rhm: "binder-operator.rhm"
+runtime_path.def macro_rhm: "binder-macro.rhm"
+runtime_path.def class_rhm: "binder-class.rhm"
+
+fun check_binders(o_rhm, space_sym, expect :: Map):
+  let (binders, uses) = search_binding(o_rhm, space_sym)
+  for ((sym, Pair(num_binders, num_uses)) in expect):
+    // TEMP should switch to the correct check when the Check Syntax
+    // change is in place
+    check:
+      [sym, ((binders.maybe[sym] || Set{}) ++ (uses.maybe[sym] || Set{})).length()]
+      ~is [sym, num_binders + num_uses]
+
+check_binders(fun_rhm,
+              #false,
+              { #'A: Pair(3, 2),
+                #'B: Pair(4, 2) })
+
+check_binders(operator_rhm,
+              #false,
+              { #'A: Pair(3, 2),
+                #'B: Pair(4, 2),
+                #'C: Pair(3, 2),
+                #'D: Pair(4, 2),
+                #'E: Pair(2, 1),
+                #'F: Pair(3, 1),
+                #'G: Pair(5, 3),
+                #'H: Pair(6, 3),
+                #'I: Pair(6, 4),
+                #'J: Pair(7, 4) })
+
+check_binders(operator_rhm,
+              #'#{rhombus/repet},
+              { #'A: Pair(3, 0),
+                #'B: Pair(4, 0),
+                #'C: Pair(3, 0),
+                #'D: Pair(4, 0),
+                #'E: Pair(2, 0),
+                #'F: Pair(3, 0),
+                #'G: Pair(5, 0),
+                #'H: Pair(6, 0),
+                #'I: Pair(6, 0),
+                #'J: Pair(7, 0) })
+
+check_binders(macro_rhm,
+              #false,
+              { #'A: Pair(3, 2),
+                #'B: Pair(4, 2) })
+
+check_binders(macro_rhm,
+              #'#{rhombus/annot},
+              { #'C: Pair(3, 0),
+                #'D: Pair(4, 0) })
+
+check_binders(macro_rhm,
+              #'#{rhombus/defn},
+              { #'E: Pair(3, 0) })
+
+check_binders(class_rhm,
+              #false,
+              { #'A: Pair(3, 2),
+                #'B: Pair(4, 2),
+                #'C: Pair(2, 1),
+                #'D: Pair(2, 1),
+                #'E: Pair(3, 0),
+                #'F: Pair(4, 0),
+                #'G: Pair(2, 1),
+                #'H: Pair(3, 2),
+                #'I: Pair(4, 2),
+                #'J: Pair(2, 1),
+                #'K: Pair(3, 0),
+                #'L: Pair(4, 0),
+                #'M: Pair(3, 2),
+                #'N: Pair(4, 2),
+                #'O: Pair(2, 1),
+                #'P: Pair(2, 1) })
