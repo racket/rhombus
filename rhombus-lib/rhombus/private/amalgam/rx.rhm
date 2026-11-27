@@ -1,12 +1,13 @@
 #lang rhombus/private/amalgam/core
 import:
-  lib("racket/base.rkt")
-  "core-meta.rkt" open:
-    except #%dynamism
+  lib("rhombus/private/amalgam/racket-base0.rkt") as base // not racket/base, which has phase-1 exports
+  "core-meta.rkt" open // no longer exports `#%dynamism` at phase 1
   meta:
     "charset.rhm".Charset
   "rx_order.rhm" open
-  "rx_charset.rhm"!meta:
+  // `as`, because the default `meta` prefix at phase 1 would conflict with
+  // the phase-0 `meta` form in a cross-phase persistent module
+  "rx_charset.rhm"!meta as rx_charset_meta_ns:
     expose:
       rx_charset_meta
       rx_charset_meta_public

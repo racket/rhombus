@@ -6,7 +6,6 @@ import:
         #{#%module-begin}
     rhombus/meta open:
       except:
-        #{#%module-begin}
         space_meta_clause
     rhombus/scribble/manual open
   rhombus/scribble/manual open:

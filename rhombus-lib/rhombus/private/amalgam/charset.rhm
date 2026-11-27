@@ -3,8 +3,7 @@ import:
   "when_unless.rhm" open
   "recur.rhm" open
   "error.rhm" open
-  lib("racket/base.rkt")
-
+  lib("rhombus/private/amalgam/racket-base0.rkt") as base // not racket/base, which has phase-1 exports
 export:
   Charset
 

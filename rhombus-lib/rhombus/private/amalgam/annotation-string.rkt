@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 
 (provide annotation-any-string
          annotation-string-from-pattern

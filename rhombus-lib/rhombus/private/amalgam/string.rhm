@@ -1,7 +1,7 @@
 #lang rhombus/private/amalgam/core
 import:
   "core-meta.rkt" open
-  lib("racket/base.rkt").#{string->immutable-string}
+  lib("rhombus/private/amalgam/racket-base0.rkt").#{string->immutable-string}
 
 use_static
 

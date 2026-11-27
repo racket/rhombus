@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 
 (provide make-interned-syntax-introducer/add
          space->introducer)

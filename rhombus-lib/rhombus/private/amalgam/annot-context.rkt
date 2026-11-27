@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require racket/mutability
          syntax/parse/pre
          "dot-property.rkt"

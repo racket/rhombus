@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "private/cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require racket/keyword
          racket/symbol
          "private/simple-pretty.rkt")

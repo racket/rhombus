@@ -8,7 +8,8 @@
 (begin-for-syntax
   (rhombus-definition (group use_static)))
 
-(bounce #:except (#%dynamism)
-        "../meta.rkt")
+;; "../meta.rkt" doesn't export `#%dynamism` (at phase 1), since an
+;; unbound `#%dynamism` means dynamic mode
+(bounce "../meta.rkt")
 (provide (for-syntax
           #%dynamism))

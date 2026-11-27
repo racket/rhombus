@@ -1,5 +1,7 @@
 #lang racket/base
-(require (for-syntax racket/base)
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
+(require (for-syntax (except-in racket/base module-path?) ; differs at phase 0
+                     )
          racket/treelist
          "../version-case.rkt"
          "provide.rkt"

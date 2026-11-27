@@ -16,6 +16,6 @@
 (define license '(Apache-2.0 OR MIT))
 
 ;; keep in sync with runtime version at "rhombus/private/amalgam/version.rkt"
-(define version "1.1.0.3")
+(define version "1.1.0.4")
 
 (define language-families '("Rhombus"))

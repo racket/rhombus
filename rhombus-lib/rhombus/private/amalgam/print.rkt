@@ -1,5 +1,7 @@
 #lang racket/base
-(require (for-syntax racket/base ; for `default-pretty`
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
+(require (for-syntax (except-in racket/base println) ; differs at phase 0
+                     ; for `default-pretty`
                      )
          racket/symbol
          racket/keyword

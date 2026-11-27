@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require (submod "annotation.rkt" for-class))
 
 (provide wrap-progress-evt

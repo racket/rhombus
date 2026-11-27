@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "private/cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require syntax/parse/pre)
 
 ;; Default implicit handling for `define-enforest`

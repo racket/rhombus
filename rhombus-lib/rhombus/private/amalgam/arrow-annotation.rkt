@@ -1,5 +1,7 @@
 #lang racket/base
-(require (for-syntax racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
+(require (for-syntax (except-in racket/base raise-result-arity-error) ; differs at phase 0
+                     
                      syntax/parse/pre
                      shrubbery/print
                      enforest/name-parse

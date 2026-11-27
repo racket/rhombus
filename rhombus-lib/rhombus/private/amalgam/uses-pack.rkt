@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require "group.rkt")
 (require syntax/parse/pre
          "realm.rkt"

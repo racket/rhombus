@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require "srcloc.rkt")
 
 (provide extract-elem-from-literal)

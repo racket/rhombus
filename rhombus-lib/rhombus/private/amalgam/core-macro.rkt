@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require "../bounce.rkt")
 
 ;; Things that are exported as part of `rhombus`, but that have things

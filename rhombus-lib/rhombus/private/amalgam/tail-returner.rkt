@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require "group.rkt")
 (require enforest/proc-name
          "realm.rkt")

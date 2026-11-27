@@ -1,7 +1,7 @@
 #lang rhombus/private/amalgam/core
 import:
   "core-meta.rkt" open
-  lib("racket/base.rkt")
+  lib("rhombus/private/amalgam/racket-base0.rkt") as base // not racket/base, which has phase-1 exports
   "described_as.rhm" open
   "str_help.rhm" open
   "error.rhm" open

@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require racket/keyword
          syntax/parse/pre
          enforest/name-parse

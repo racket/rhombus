@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "cpp.rkt") (declare-unsafe-cross-phase-persistent)) ; and `module+` submodules inherit it
 
 ;; This is the only module outside the "amalgam" directory that is
 ;; allowed to refer to modules in that directory. All other references

@@ -1,5 +1,7 @@
 #lang racket/base
-(require (for-syntax racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
+(require (for-syntax (except-in racket/base #%top-interaction) ; differs at phase 0
+                     
                      syntax/parse/pre
                      shrubbery/print
                      (only-in "ellipsis.rkt"
@@ -195,15 +197,17 @@
                       module_block_no_submodules)))
 
 (define-syntax (rhombus-module-begin stx)
-  (do-rhombus-module-begin stx #t))
+  (do-rhombus-module-begin stx #t #f))
 
+;; Used for ".rhm" modules that are part of the Rhombus implementation,
+;; which are cross-phase persistent like the rest of the implementation
 (define-syntax (rhombus-amalgam-module-begin stx)
-  (do-rhombus-module-begin stx #f))
+  (do-rhombus-module-begin stx #f #t))
 (module+ amalgam-module-begin
   (provide (rename-out [rhombus-amalgam-module-begin
                         #%module-begin])))
 
-(define-for-syntax (do-rhombus-module-begin stx use-module-block?)
+(define-for-syntax (do-rhombus-module-begin stx use-module-block? cross-phase-persistent?)
   (check-unbound-identifier-early!)
   (syntax-parse stx
     [(_ body)
@@ -219,6 +223,12 @@
        #`(#%plain-module-begin
           (#%declare #:realm rhombus
                      #:require=define
+                     #,@(if cross-phase-persistent?
+                            (meta-if-version-at-least
+                             "9.4.0.8"
+                             #'(#:unsafe-cross-phase-persistent)
+                             #'())
+                            #'())
                      #,@(meta-if-version-at-least
                          "9.2"
                          ;; very large modules will cause trouble, we don't have to

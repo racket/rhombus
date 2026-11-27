@@ -1,5 +1,7 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require (for-syntax racket/base
+                     "../cpp.rkt" ; for `syntax-local-state-ref`, etc.
                      syntax/parse/pre
                      enforest/operator
                      enforest/property
@@ -57,9 +59,16 @@
   (define (expression-repeatable-transformer proc [statinfos #f])
     (expression-repeatable-prefix-operator #f '((default . stronger)) 'macro proc statinfos))
 
-  (define early-unbound? #f)
+  ;; Local to the current module expansion, since this module's instance
+  ;; is shared (cross-phase persistent); the check applies only at the
+  ;; phase where it was requested (normally phase 0 of a module), and
+  ;; not to, say, meta code that can have forward references
+  (define early-unbound-key (gensym 'early-unbound))
   (define (check-unbound-identifier-early!)
-    (set! early-unbound? #t))
+    (syntax-local-state-set! early-unbound-key (syntax-local-phase-level)))
+  (define (early-unbound?)
+    (eqv? (syntax-local-state-ref early-unbound-key #f)
+          (syntax-local-phase-level)))
 
   (define (make-identifier-expression id)
     (unless (identifier-binding id)
@@ -86,7 +95,7 @@
                                 ";\n allowed only in a definition context"]
                                [else ""]))
                             id))
-      (when early-unbound?
+      (when (early-unbound?)
         ;; within a module, report unbound identifiers early;
         ;; otherwise, enforestation may continue and assume an
         ;; expression where some other kind of form was intended,

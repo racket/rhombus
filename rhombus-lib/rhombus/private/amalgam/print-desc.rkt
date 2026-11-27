@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require (prefix-in pe: pretty-expressive)
          (prefix-in sp: shrubbery/private/simple-pretty)
          "annotation-failure.rkt"

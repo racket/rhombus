@@ -1,5 +1,7 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require (for-syntax racket/base
+                     "../cpp.rkt" ; for `syntax-local-state-ref`, etc.
                      racket/treelist
                      syntax/parse/pre
                      shrubbery/print
@@ -151,12 +153,15 @@
 
   ;; improve some error messages, such as for a class name as an annotation,
   ;; where it's easy to refer to the name too early
-  (define to-be-defined-ids null)
+  ;; Local to the current module expansion, since this module's instance
+  ;; is shared (cross-phase persistent):
+  (define to-be-defined-ids-key (gensym 'to-be-defined-ids))
   (define (annotation-to-be-defined! id)
-    (set! to-be-defined-ids (cons id to-be-defined-ids)))
+    (syntax-local-state-set! to-be-defined-ids-key
+                             (cons id (syntax-local-state-ref to-be-defined-ids-key null))))
 
   (define (raise-not-a-annotation id ctx)
-    (when (for/or ([to-be-defined-id (in-list to-be-defined-ids)])
+    (when (for/or ([to-be-defined-id (in-list (syntax-local-state-ref to-be-defined-ids-key null))])
             (free-identifier=? id (in-annotation-space to-be-defined-id)))
       (raise-syntax-error #f
                           "use of an annotation before its definition is complete"

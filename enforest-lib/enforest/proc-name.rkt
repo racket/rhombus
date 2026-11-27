@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "private/cpp.rkt") (declare-unsafe-cross-phase-persistent))
 
 (provide proc-name)
 

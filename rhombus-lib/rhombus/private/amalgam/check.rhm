@@ -2,7 +2,7 @@
 import:
   "core-meta.rkt" open
   "call-capture-exn.rkt" open
-  lib("racket/base.rkt").#{error-print-source-location}
+  lib("rhombus/private/amalgam/racket-base0.rkt").#{error-print-source-location}
   lib("raco/testing.rkt").#{test-log!}
   "rx_object.rhm".RX
   "error.rhm" open

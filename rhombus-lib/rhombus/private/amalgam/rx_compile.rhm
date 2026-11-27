@@ -1,11 +1,9 @@
 #lang rhombus/private/amalgam/core
 import:
-  "core-meta.rkt" open:
-    except:
-      #%dynamism
+  "core-meta.rkt" open // no longer exports `#%dynamism` at phase 1
   meta:
     "charset.rhm".Charset
-    lib("racket/base.rkt") as meta_base
+    lib("rhombus/private/amalgam/racket-base0.rkt") as meta_base // not racket/base, which has phase-1 exports
     "when_unless.rhm" open
     "recur.rhm" open
   "rx_charset.rhm"!meta.rx_charset_meta
@@ -18,7 +16,9 @@ export:
     has_backreference
 
 meta:
-  use_static
+  // not `use_static`, because static mode at phase 1 but dynamic mode
+  // at phase 0 would conflict in a cross-phase persistent module
+  // use_static
 
   // create a map from symbols to indices
   fun map_vars(var_seq :~ List):

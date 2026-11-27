@@ -1,4 +1,5 @@
 #lang racket/base
+(begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require (for-syntax racket/base
                      racket/keyword
                      racket/symbol
@@ -60,7 +61,7 @@
   (for/hasheq ([v (in-list l)])
     (values v #t)))
 
-(define-for-syntax (hash->list ht)
+(define-for-syntax (hash->sorted-keys ht)
   (sort (hash-keys ht) keyword<?))
 
 (define-for-syntax (hash-intersect a b)
@@ -92,8 +93,8 @@
      (define norm-a
        (for/fold ([new-a (normalize (car as))]) ([a (in-list (cdr as))])
          (combine new-a (normalize a))))
-     (define required-kws (hash->list (cadr norm-a)))
-     (define allowed-kws (and (caddr norm-a) (hash->list (caddr norm-a))))
+     (define required-kws (hash->sorted-keys (cadr norm-a)))
+     (define allowed-kws (and (caddr norm-a) (hash->sorted-keys (caddr norm-a))))
      (if (and (null? required-kws)
               (null? allowed-kws))
          (car norm-a)
