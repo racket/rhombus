@@ -127,7 +127,13 @@
                                                                 (string-length prefix-str)
                                                                 0))]
                          [else r]))
-   #:render_via_result_annotation (let ([ns (make-base-namespace)])
+   #:render_via_result_annotation (let ([ns (make-base-namespace)]
+                                        ;; The namespace where documentation is loaded, which
+                                        ;; is where the modules of documented bindings are
+                                        ;; declared and instantiated; render-time lookups of
+                                        ;; those bindings should use this namespace, and not
+                                        ;; whatever namespace is current when rendering
+                                        [doc-ns (current-namespace)])
                                     (define in-name-root-space (make-interned-syntax-introducer 'rhombus/namespace))
                                     (define in-annot-space (make-interned-syntax-introducer 'rhombus/annot))                                    
                                     (lambda (root-id ns-id root-names rators field field-str)
@@ -204,8 +210,9 @@
                                                [(and root-id (pair? root-names))
                                                 (define ns-id* (in-name-root-space ns-id 'add))
                                                 (define annot-id (in-annot-space ns-id 'add))
-                                                (prep-namespace-for-binding ns-id*)
-                                                (find-via-namespace-id ns-id* annot-id rators #f root-id root-names)]
+                                                (parameterize ([current-namespace doc-ns])
+                                                  (prep-namespace-for-binding ns-id*)
+                                                  (find-via-namespace-id ns-id* annot-id rators #f root-id root-names))]
                                                [else
                                                 (define rator (car rators))
                                                 (define tag (find-racket-tag* rator root-id null
