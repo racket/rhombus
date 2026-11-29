@@ -77,7 +77,7 @@ key ways:
           div:
             ~style: css:
                       ~font_style: "italic"
-                      ~text_color: "forestgreen"
+                      ~color: "forestgreen"
             "The End"
   ~repl:
     import html.write
