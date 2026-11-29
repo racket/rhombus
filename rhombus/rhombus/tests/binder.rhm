@@ -11,11 +11,9 @@ runtime_path.def class_rhm: "binder-class.rhm"
 fun check_binders(o_rhm, space_sym, expect :: Map):
   let (binders, uses) = search_binding(o_rhm, space_sym)
   for ((sym, Pair(num_binders, num_uses)) in expect):
-    // TEMP should switch to the correct check when the Check Syntax
-    // change is in place
     check:
-      [sym, ((binders.maybe[sym] || Set{}) ++ (uses.maybe[sym] || Set{})).length()]
-      ~is [sym, num_binders + num_uses]
+      [sym, (binders.maybe[sym] || Set{}).length(), (uses.maybe[sym] || Set{}).length()]
+      ~is [sym, num_binders, num_uses]
 
 check_binders(fun_rhm,
               #false,

@@ -79,8 +79,8 @@ veneer Six(this :: Box):
   | N(n): N(n-1) + N(n-2)
 
   property
-  | O: this.val
-  | O := new_val: this.val := O + new_val
+  | O: this.value
+  | O := new_val: this.value := O + new_val
 
   constructor
   | P(): P(1)

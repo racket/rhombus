@@ -62,11 +62,28 @@ fun search_binding(
         | _ where Pair(fst, rst) = base.#{syntax-e}(stx):
             match fst
             | '#{define-values}' || '#{define-syntaxes}':
-                let rst = maybe_syntax_to_list(rst)
-                let PairList[ids, expr] = rst
+                let PairList[ids, expr] = maybe_syntax_to_list(rst)
                 let PairList[id, ...] = base.#{syntax->list}(ids)
                 Function.pass(search(id, #true), ...)
                 search(expr, #false)
+            | '#{let-values}':
+                let PairList[bindings, expr, ...] = maybe_syntax_to_list(rst)
+                let PairList[binding, ...] = base.#{syntax->list}(bindings)
+                let [PairList[ids, rhs], ...] = [base.#{syntax->list}(binding), ...]
+                let [PairList[id, ...], ...] = [base.#{syntax->list}(ids), ...]
+                let search_expr:
+                  match values([id, ..., ...], [expr, ...])
+                  // detect naming `let`, don't count it twice
+                  | ([id], [expr :: Identifier]) when base.#{bound-identifier=?}(id, expr):
+                      #false
+                  | ~else:
+                      #true
+                Function.pass(search(id, #true), ..., ...)
+                Function.pass(search(rhs, #false), ...)
+                when search_expr
+                | Function.pass(search(expr, #false), ...)
+            | 'quote':
+                #void
             | ~else:
                 search(fst, for_binders)
                 search(rst, for_binders)
@@ -78,4 +95,4 @@ fun search_binding(
     | ~else:
         #void
   search(exp_stx, #false)
-  values(uses, binders)
+  values(binders, uses)
