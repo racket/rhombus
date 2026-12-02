@@ -115,9 +115,10 @@ bind.matcher 'where_matcher(($in_id, ...), ($a_info, ($b_info, $b_tmp_ids, $b_ex
                           $b_matcher(($b_tmp_id, ...), $b_data, $IF,
                                      : $(if b_infos != []
                                          | '«$b_committer(($b_tmp_id, ...), $b_evidence, $b_data)
-                                             $b_binder(($b_tmp_id, ...), $b_evidence, $b_data)
-                                             statinfo.macro '$b_var_id': '$b_statinfo'
-                                             ...»'
+                                             bind.forward_sequence:
+                                               $b_binder(($b_tmp_id, ...), $b_evidence, $b_data)
+                                               maybe_statinfo_macro '$b_var_id': '$b_statinfo'
+                                               ...»'
                                          | '')
                                        $(loop(b_infos, b_tmp_idss, b_exprs)),
                                      $failure)'

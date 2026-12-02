@@ -146,3 +146,15 @@ check:
        6 = x+y+z):
       "ok"
   ~is "ok"
+
+check:
+  let (() where:
+         x = 1
+         y = 2):
+    values()
+  let (() where:
+         x = x + 1
+         y = y + 2):
+    values()
+  [x, y]
+  ~is [2, 4]
