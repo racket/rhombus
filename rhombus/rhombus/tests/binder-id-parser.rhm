@@ -1,0 +1,12 @@
+#lang rhombus/and_meta
+
+// binding arrows in this file checked by "binder.rhm"
+
+fun (x, y):
+  fun (x, y):
+    x
+
+block:
+  let (x, y) = values(1, 2)
+  let (x, y) = values(3, 4)
+  x

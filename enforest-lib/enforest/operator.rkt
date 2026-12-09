@@ -90,7 +90,7 @@
             (unless (procedure? proc)
               (raise-argument-error who "procedure?" proc))
             (values order precedences protocol proc)))
-            
+
 (struct prefix-operator operator ())
 (struct infix-operator operator (assoc)
   #:guard (lambda (order precedences protocol proc assoc who)
@@ -335,7 +335,7 @@
     (call-as-transformer #f
                          (list head)
                          (lambda (stx props false)
-                           (track-origin stx props head))
+                           (track-origin stx props #'name-transformer))
                          use-site-scopes?
                          (lambda (head)
                            (apply proc head env))))

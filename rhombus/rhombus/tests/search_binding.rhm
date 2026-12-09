@@ -71,16 +71,20 @@ fun search_binding(
                 let PairList[binding, ...] = base.#{syntax->list}(bindings)
                 let [PairList[ids, rhs], ...] = [base.#{syntax->list}(binding), ...]
                 let [PairList[id, ...], ...] = [base.#{syntax->list}(ids), ...]
-                let search_expr:
+                // detect naming `let`, don't count it twice
+                let is_naming_let:
                   match values([id, ..., ...], [expr, ...])
-                  // detect naming `let`, don't count it twice
-                  | ([id], [expr :: Identifier]) when base.#{bound-identifier=?}(id, expr):
-                      #false
+                  | ([id], [expr :: Identifier]):
+                      base.#{bound-identifier=?}(id, expr)
+                  | (([id, ...], [expr]) where:
+                       PairList['#%app', 'values', expr :: Identifier, ...] = base.#{syntax->list}(expr)):
+                      Function.count(id, ...) == Function.count(expr, ...)
+                        && all(base.#{bound-identifier=?}(id, expr), ...)
                   | ~else:
-                      #true
+                      #false
                 Function.pass(search(id, #true), ..., ...)
                 Function.pass(search(rhs, #false), ...)
-                when search_expr
+                unless is_naming_let
                 | Function.pass(search(expr, #false), ...)
             | 'quote':
                 #void
