@@ -173,7 +173,7 @@
     [(hash? v1)
      (hash-has-key? v1 v2)]
     [(set? v1)
-     (hash-has-key? (set-ht v1) v2)]
+     (set-ref v1 v2)]
     [(vector? v1)
      (and (vector-member v2 v1 equal-always?) #t)]
     [(mutable-treelist? v1)

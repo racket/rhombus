@@ -369,7 +369,7 @@ block:
       error.annot("Set").msg,
       error.val(MutableSet{1, 3}).msg,
     )
-  
+
 block:
   use_static
   check {1, 2}.remove(1) ~is {2}
@@ -1403,3 +1403,21 @@ block:
     let st :: Set.of(Doggo) = dynamic({ Doggo("Spot"), Doggo("Rover") })
     { (each st).bork(), ... }
     ~is { "woof! Spot", "woof! Rover" }
+
+// check that `.later_of` correctly impersonates sets
+block:
+  let st :: MutableSet.later_of(Int) = MutableSet{}
+  check st ~is_now MutableSet{}
+  let st :: MutableSet.later_of(converting(fun (x :: String.to_int): x) || Int) = st
+  st.add("1")
+  check st ~is_now MutableSet{ 1 }
+  let st :: MutableSet.later_of(String || Int) = st
+  st.add(2)
+  check st ~is_now MutableSet{ 1, 2 }
+  let st :: MutableSet.later_of(converting(fun (x :: Char): to_string(x)) || String || Int) = st
+  st.add(Char"3")
+  check st ~is_now MutableSet{ 1, 2, 3 }
+  st.add("4")
+  st.add(5)
+  st.add(Char"6")
+  check st ~is_now MutableSet{ 1, 2, 3, 4, 5, 6 }

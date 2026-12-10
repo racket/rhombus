@@ -1684,3 +1684,25 @@ check:
   memory.gc()
   m[w]
   ~is #true
+
+// check that `.later_of` correctly impersonates maps
+block:
+  let mp :: MutableMap.later_of(Int, Int) = MutableMap{}
+  check mp ~is_now MutableMap{}
+  let mp :: MutableMap.later_of(converting(fun (x :: String.to_int): x) || Int,
+                                converting(fun (x :: String.to_int): x) || Int)
+    = mp
+  mp["1"] := "2"
+  check mp ~is_now MutableMap{ 1: 2 }
+  let mp :: MutableMap.later_of(String || Int, String || Int) = mp
+  mp[2] := 4
+  check mp ~is_now MutableMap{ 1: 2, 2: 4 }
+  let mp :: MutableMap.later_of(converting(fun (x :: Char): to_string(x)) || String || Int,
+                                converting(fun (x :: Char): to_string(x)) || String || Int)
+    = mp
+  mp[Char"3"] := Char"6"
+  check mp ~is_now MutableMap{ 1: 2, 2: 4, 3: 6 }
+  mp["4"] := Char"8"
+  mp[5] := 10
+  mp[Char"6"] := "12"
+  check mp ~is_now MutableMap{ 1: 2, 2: 4, 3: 6, 4: 8, 5: 10, 6: 12 }

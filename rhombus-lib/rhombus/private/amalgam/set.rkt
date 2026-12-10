@@ -88,13 +88,13 @@
 
 (module+ for-container
   (provide set?
-           set-ht))
+           set-ref))
 
 (module+ for-print
   (provide set?
            mutable-set?
            set->list
-           set-ht))
+           set-ht*))
 
 (module+ for-key-comp
   (provide immutable-equal-always-set?
@@ -146,12 +146,12 @@
 (module+ for-key-comp-macro
   (provide set?
            set
-           set-ht
+           set-ht*
 
            (for-syntax get-set-static-infos
                        get-mutable-set-static-infos)))
 
-(struct set (ht)
+(struct set (ht*)
   #:sealed
   #:property prop:equal+hash
   (list (lambda (self other eql? mode)
@@ -170,6 +170,18 @@
    #f
    (or (current-load-relative-directory)
        (current-directory))))
+
+(define-values (prop:set-impersonated-ht
+                set-impersonated-ht?
+                set-impersonated-ht-ref)
+  (make-impersonator-property 'set-impersonated-ht))
+
+;; Use `set-ht*` for anything that doesn't involve actually accessing
+;; the elements, otherwise use `set-ht`
+(define (set-ht s)
+  (if (impersonator? s)
+      (set-impersonated-ht-ref s)
+      (set-ht* s)))
 
 (module+ deserialize
   (provide deserialize-set)
@@ -268,21 +280,25 @@
   #:methods
   ())
 
-(define (immutable-set? v) (and (set? v) (immutable-hash? (set-ht v))))
-(define (mutable-set? v) (and (set? v) (mutable-hash? (set-ht v))))
-(define (weak-mutable-set? v) (and (set? v) (mutable-hash? (set-ht v)) (hash-weak? (set-ht v))))
-(define (immutable-equal-always-set? v) (and (set? v) (immutable-hash? (set-ht v)) (hash-equal-always? (set-ht v))))
-(define (immutable-object-set? v) (and (set? v) (immutable-hash? (set-ht v)) (hash-eq? (set-ht v))))
-(define (immutable-now-set? v) (and (set? v) (immutable-hash? (set-ht v)) (not (custom-map-ref (set-ht v) #f)) (hash-equal? (set-ht v))))
-(define (immutable-number-or-object-set? v) (and (set? v) (immutable-hash? (set-ht v)) (hash-eqv? (set-ht v))))
-(define (mutable-equal-always-set? v) (and (set? v) (mutable-hash? (set-ht v)) (hash-equal-always? (set-ht v))))
-(define (mutable-object-set? v) (and (set? v) (mutable-hash? (set-ht v)) (hash-eq? (set-ht v))))
-(define (mutable-now-set? v) (and (set? v) (mutable-hash? (set-ht v)) (not (custom-map-ref (set-ht v) #f)) (hash-equal? (set-ht v))))
-(define (mutable-number-or-object-set? v) (and (set? v) (mutable-hash? (set-ht v)) (hash-eqv? (set-ht v))))
-(define (weak-mutable-equal-always-set? v) (and (set? v) (mutable-hash? (set-ht v)) (hash-weak? (set-ht v)) (hash-equal-always? (set-ht v))))
-(define (weak-mutable-object-set? v) (and (set? v) (mutable-hash? (set-ht v)) (hash-weak? (set-ht v)) (hash-eq? (set-ht v))))
-(define (weak-mutable-now-set? v) (and (set? v) (mutable-hash? (set-ht v)) (hash-weak? (set-ht v)) (not (custom-map-ref (set-ht v) #f)) (hash-equal? (set-ht v))))
-(define (weak-mutable-number-or-object-set? v) (and (set? v) (mutable-hash? (set-ht v)) (hash-weak? (set-ht v)) (hash-eqv? (set-ht v))))
+(define (hash-equal*? v) (and (not (custom-map-ref v #f)) (hash-equal? v)))
+
+(define (immutable-set? v) (and (set? v) (let ([ht (set-ht* v)]) (immutable-hash? ht))))
+(define (immutable-equal-always-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (immutable-hash? ht) (hash-equal-always? ht)))))
+(define (immutable-object-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (immutable-hash? ht) (hash-eq? ht)))))
+(define (immutable-now-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (immutable-hash? ht) (hash-equal*? ht)))))
+(define (immutable-number-or-object-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (immutable-hash? ht) (hash-eqv? ht)))))
+
+(define (mutable-set? v) (and (set? v) (let ([ht (set-ht* v)]) (mutable-hash? ht))))
+(define (mutable-equal-always-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-equal-always? ht)))))
+(define (mutable-object-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-eq? ht)))))
+(define (mutable-now-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-equal*? ht)))))
+(define (mutable-number-or-object-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-eqv? ht)))))
+
+(define (weak-mutable-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-weak? ht)))))
+(define (weak-mutable-equal-always-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-weak? ht) (hash-equal-always? ht)))))
+(define (weak-mutable-object-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-weak? ht) (hash-eq? ht)))))
+(define (weak-mutable-now-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-weak? ht) (hash-equal*? ht)))))
+(define (weak-mutable-number-or-object-set? v) (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-weak? ht) (hash-eqv? ht)))))
 
 (define (check-readable-set who s)
   (unless (set? s)
@@ -291,7 +307,7 @@
 (define/method (Set.length s)
   #:static-infos ((#%call-result #,(get-int-static-infos)))
   (check-readable-set who s)
-  (hash-count (set-ht s)))
+  (hash-count (set-ht* s)))
 
 (define (set-ref s v)
   (hash-ref (set-ht s) v #f))
@@ -398,9 +414,10 @@
 (define-syntax (empty-set-matcher stx)
   (syntax-parse stx
     [(_ arg-id hash? IF success fail)
-     #'(IF (and (set? arg-id) (let ([ht (set-ht arg-id)])
-                                (and (hash? ht)
-                                     (eqv? 0 (hash-count ht)))))
+     #'(IF (and (set? arg-id)
+                (let ([ht (set-ht* arg-id)])
+                  (and (hash? ht)
+                       (eqv? 0 (hash-count ht)))))
            success
            fail)]))
 
@@ -677,24 +694,24 @@
         (lambda (st)
           (chaperone-struct
            st
-           set-ht
-           (lambda (st ht)
-             (chaperone-hash ht
-                             ;; ref
-                             (lambda (ht k)
-                               (values (check-set-element '#,who k k-pred k-str)
-                                       (lambda (ht k v) v)))
-                             ;; set
-                             (lambda (ht k v)
-                               (values (check-set-element '#,who k k-pred k-str) v))
-                             ;; remove
-                             (lambda (ht k) (check-set-element '#,who k k-pred k-str))
-                             ;; key
-                             (lambda (ht k) (check-set-element '#,who k k-pred k-str))
-                             ;; clear
-                             (lambda (ht) (void))
-                             ;; equal-key-proc
-                             #f)))))))
+           struct:set
+           prop:set-impersonated-ht
+           (chaperone-hash (set-ht st)
+                           ;; ref
+                           (lambda (ht k)
+                             (values (check-set-element '#,who k k-pred k-str)
+                                     (lambda (ht k v) v)))
+                           ;; set
+                           (lambda (ht k v)
+                             (values (check-set-element '#,who k k-pred k-str) v))
+                           ;; remove
+                           (lambda (ht k) (check-set-element '#,who k k-pred k-str))
+                           ;; key
+                           (lambda (ht k) (check-set-element '#,who k k-pred k-str))
+                           ;; clear
+                           (lambda (ht) (void))
+                           ;; equal-key-proc
+                           #f))))))
 
 (define-annotation-constructor (Set/again Set.later_of)
   ()
@@ -834,32 +851,29 @@
   k)
 
 (define-syntax (mutable-set-build-convert arg-id build-convert-stxs kws data)
-  (with-syntax ([[(k-annot-str v-annot-str . _) _] data])
+  (with-syntax ([[(k-annot-str . _) _] data])
     #`(let ([k-cvt #,(car build-convert-stxs)]
-            [k-str k-annot-str]
-            [v-cvt #,(cadr build-convert-stxs)]
-            [v-str v-annot-str])
+            [k-str k-annot-str])
         (impersonate-struct
-         st
+         #,arg-id
          struct:set
-         set-ht
-         (lambda (ht)
-           (impersonate-hash ht
-                             ;; ref
-                             (lambda (ht k)
-                               (values (convert-set-element k k-cvt k-str)
-                                       (lambda (ht k v) v)))
-                             ;; set
-                             (lambda (ht k v)
-                               (values (convert-set-element k k-cvt k-str) v))
-                             ;; remove
-                             (lambda (ht k) (convert-set-element k k-cvt k-str))
-                             ;; key
-                             (lambda (ht k) (convert-set-element k k-cvt k-str))
-                             ;; clear
-                             (lambda (ht) (void))
-                             ;; equal-key-proc
-                             #f))))))
+         prop:set-impersonated-ht
+         (impersonate-hash (set-ht #,arg-id)
+                           ;; ref
+                           (lambda (ht k)
+                             (values (convert-set-element k k-cvt k-str)
+                                     (lambda (ht k v) v)))
+                           ;; set
+                           (lambda (ht k v)
+                             (values (convert-set-element k k-cvt k-str) v))
+                           ;; remove
+                           (lambda (ht k) (convert-set-element k k-cvt k-str))
+                           ;; key
+                           (lambda (ht k) (convert-set-element k k-cvt k-str))
+                           ;; clear
+                           (lambda (ht) (void))
+                           ;; equal-key-proc
+                           #f)))))
 
 (define (convert-set-element x cvt annot-str)
   (cvt

@@ -442,27 +442,28 @@
       #:when (mutable-set? v)
       v
       (lambda ()
+        (define ht (set-ht* v))
         (define elems (for/list ([v (in-list (set->list v #t))])
                         (print v)))
         (pretty-listlike
          (pretty-text (cond
                         [(mutable-set? v)
                          (string-append
-                          (if (hash-weak? (set-ht v))
+                          (if (hash-weak? ht)
                               "Weak"
                               "")
                           (cond
-                            [(hash-eq? (set-ht v)) "MutableSet.by(===){"]
-                            [(custom-map-ref (set-ht v) #f)
+                            [(hash-eq? ht) "MutableSet.by(===){"]
+                            [(custom-map-ref ht #f)
                              => (lambda (cm) (format "MutableSet.by(~a){" (custom-map-name cm)))]
-                            [(hash-equal? (set-ht v)) "MutableSet.by(is_now){"]
-                            [(hash-eqv? (set-ht v)) "MutableSet.by(is_same_number_or_object){"]
+                            [(hash-equal? ht) "MutableSet.by(is_now){"]
+                            [(hash-eqv? ht) "MutableSet.by(is_same_number_or_object){"]
                             [else "MutableSet{"]))]
-                        [(hash-eq? (set-ht v)) "Set.by(===){"]
-                        [(custom-map-ref (set-ht v) #f)
+                        [(hash-eq? ht) "Set.by(===){"]
+                        [(custom-map-ref ht #f)
                          => (lambda (cm) (format "Set.by(~a){" (custom-map-name cm)))]
-                        [(hash-equal? (set-ht v)) "Set.by(is_now){"]
-                        [(hash-eqv? (set-ht v)) "Set.by(is_same_number_or_object){"]
+                        [(hash-equal? ht) "Set.by(is_now){"]
+                        [(hash-eqv? ht) "Set.by(is_same_number_or_object){"]
                         [(null? elems) "Set{"]
                         [else "{"]))
          elems

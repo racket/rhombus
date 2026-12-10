@@ -245,19 +245,21 @@
 (define NowMap-build hash)
 (define NumberOrObjectMap-build hasheqv)
 
+(define (hash-equal*? v) (and (not (custom-map-ref v #f)) (hash-equal? v)))
+
 (define (equal-always-hash? v) (and (immutable-hash? v) (hash-equal-always? v)))
 (define (object-hash? v) (and (immutable-hash? v) (hash-eq? v)))
-(define (now-hash? v) (and (immutable-hash? v) (and (not (custom-map-ref v #f)) (hash-equal? v))))
+(define (now-hash? v) (and (immutable-hash? v) (hash-equal*? v)))
 (define (number-or-object-hash? v) (and (immutable-hash? v) (hash-eqv? v)))
 
 (define (mutable-equal-always-hash? v) (and (mutable-hash? v) (hash-equal-always? v)))
 (define (mutable-object-hash? v) (and (mutable-hash? v) (hash-eq? v)))
-(define (mutable-now-hash? v) (and (mutable-hash? v) (and (not (custom-map-ref v #f)) (hash-equal? v))))
+(define (mutable-now-hash? v) (and (mutable-hash? v) (hash-equal*? v)))
 (define (mutable-number-or-object-hash? v) (and (mutable-hash? v) (hash-eqv? v)))
 
 (define (weak-mutable-equal-always-hash? v) (and (mutable-hash? v) (hash-ephemeron? v) (hash-equal-always? v)))
 (define (weak-mutable-object-hash? v) (and (mutable-hash? v) (hash-ephemeron? v) (hash-eq? v)))
-(define (weak-mutable-now-hash? v) (and (mutable-hash? v) (hash-ephemeron? v) (and (not (custom-map-ref v #f)) (hash-equal? v))))
+(define (weak-mutable-now-hash? v) (and (mutable-hash? v) (hash-ephemeron? v) (hash-equal*? v)))
 (define (weak-mutable-number-or-object-hash? v) (and (mutable-hash? v) (hash-ephemeron? v) (hash-eqv? v)))
 
 (define Map-pair-build
@@ -650,7 +652,7 @@
             [k-str k-annot-str]
             [v-cvt #,(cadr build-convert-stxs)]
             [v-str v-annot-str])
-        (impersonate-hash ht
+        (impersonate-hash #,arg-id
                           ;; ref
                           (lambda (ht k)
                             (values (convert-map-key k k-cvt k-str)
