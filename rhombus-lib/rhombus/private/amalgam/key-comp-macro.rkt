@@ -104,6 +104,8 @@
                                                                    (format "WeakMutableSet.by(~s)" (syntax-e #'name))))])
       #`(;; See "key-comp-runtime.rkt" for wrapper content
          (define empty-x-map (wrap #hash()))
+         (define (immutable-x-map? v)
+           (and (immutable-hash? v) (x-map? v)))
          (define (x-map-build . args)
            (build-map 'x-map-build empty-x-map (args->pairs 'x-map-build args)))
          (define (x-map-pair-build . pairs)
@@ -127,7 +129,7 @@
          (define-static-info-syntax x-mutable-map-build #:getter mutable-map*-getter)
          (define-static-info-syntax x-weak-mutable-map-build #:getter mutable-map*-getter)
          (define (immutable-x-set? v)
-           (and (set? v) (let ([ht (set-ht* v)]) (immutable-hash? ht) (x-map? ht))))
+           (and (set? v) (let ([ht (set-ht* v)]) (and (immutable-hash? ht) (x-map? ht)))))
          (define (x-set-build . args)
            (list->x-set args))
          (define-syntax for/x-set (make-set-for #'list->x-set))
@@ -136,12 +138,12 @@
          (define-static-info-syntax x-set-build #:getter set*-getter)
          (define-static-info-syntax list->x-set #:getter set1-getter)
          (define (mutable-x-set? v)
-           (and (set? v) (let ([ht (set-ht* v)]) (mutable-hash? ht) (x-map? ht))))
+           (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (x-map? ht)))))
          (define (x-mutable-set-build . args)
            (define ht (wrap (make-hash)))
            (build-mutable-set 'x-mutable-set-build ht args))
          (define (weak-mutable-x-set? v)
-           (and (set? v) (let ([ht (set-ht* v)]) (mutable-hash? ht) (hash-weak? ht) (x-map? ht))))
+           (and (set? v) (let ([ht (set-ht* v)]) (and (mutable-hash? ht) (hash-weak? ht) (x-map? ht)))))
          (define (x-weak-mutable-set-build . args)
            (define ht (wrap (make-weak-hash)))
            (build-mutable-set 'x-weak-mutable-set-build ht args))
@@ -151,7 +153,8 @@
             'rhombus/key_comp #'name #'name-extends
             #`(key-comp-maker
                (lambda ()
-                 (key-comp 'name #'x-map?
+                 (key-comp 'name
+                           #'immutable-x-map?
                            #'x-map-build #'x-map-pair-build #'for/x-map
                            #'mutable-x-map? #'x-mutable-map-build
                            #'weak-mutable-x-map? #'x-weak-mutable-map-build

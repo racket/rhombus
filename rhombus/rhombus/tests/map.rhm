@@ -1079,19 +1079,39 @@ block:
   check Map.by(===){ x: x, ...} ~is Map.by(===){ 1: 1, 2: 2, 3: 3 }
 
   import rhombus/meta open
+  key_comp.def 'equals':
+    ~equals: fun (a, b, recur): a == b
+    ~hash_code: fun (a, recur): Equatable.hash(a)
+
   expr.macro 'check_map_by $(key_comp :: Term)':
     'block:
        use_static
-       def is_equals = (match '$key_comp' | '==': #true | ~else: #false)
-       def is_is_now = (match '$key_comp' | 'is_now': #true | ~else: #false)
        check Map.by($key_comp){} ~is Map.by($key_comp){}
+       check Map.by($key_comp){} ~is_a Map
        check Map.by($key_comp){} ~is_a Map.by($key_comp)
-       check Map.by($key_comp){} is_a Map.by(==) ~is is_equals
-       check Map.by($key_comp){} is_a Map.by(is_now) ~is is_is_now
-       check Map.by($key_comp){ "x": 1 } == { "x": 1 } ~is is_equals
-       check Map.by($key_comp){ "x": 1 } == Map.by(is_now){ "x": 1 } ~is is_is_now
-       check { "x": 1 } == Map.by($key_comp){ "x": 1 } ~is is_equals
-       check Map.by(is_now){ "x": 1 }  == Map.by($key_comp){ "x": 1 } ~is is_is_now
+       check Map.by($key_comp){} ~is_a $(if key_comp matches '==' | '' | '!') Map.by(==)
+       check Map.by($key_comp){} ~is_a $(if key_comp matches '===' | '' | '!') Map.by(===)
+       check Map.by($key_comp){} ~is_a $(if key_comp matches 'is_now' | '' | '!') Map.by(is_now)
+       check Map.by($key_comp){} ~is_a $(if key_comp matches 'is_same_number_or_object' | '' | '!') Map.by(is_same_number_or_object)
+       check Map.by($key_comp){} ~is_a $(if key_comp matches 'equals' | '' | '!') Map.by(equals)
+       check Map.by($key_comp){} ~is_a !MutableMap
+       check Map.by($key_comp){} ~is_a !MutableMap.by($key_comp)
+       check Map.by($key_comp){} ~is_a !MutableMap.by(==)
+       check Map.by($key_comp){} ~is_a !MutableMap.by(===)
+       check Map.by($key_comp){} ~is_a !MutableMap.by(is_now)
+       check Map.by($key_comp){} ~is_a !MutableMap.by(is_same_number_or_object)
+       check Map.by($key_comp){} ~is_a !MutableMap.by(equals)
+       check Map.by($key_comp){} ~is_a !WeakMutableMap
+       check Map.by($key_comp){} ~is_a !WeakMutableMap.by($key_comp)
+       check Map.by($key_comp){} ~is_a !WeakMutableMap.by(==)
+       check Map.by($key_comp){} ~is_a !WeakMutableMap.by(===)
+       check Map.by($key_comp){} ~is_a !WeakMutableMap.by(is_now)
+       check Map.by($key_comp){} ~is_a !WeakMutableMap.by(is_same_number_or_object)
+       check Map.by($key_comp){} ~is_a !WeakMutableMap.by(equals)
+       check Map.by($key_comp){ "x": 1 } == { "x": 1 } ~is #%literal $(key_comp matches '==')
+       check Map.by($key_comp){ "x": 1 } == Map.by(is_now){ "x": 1 } ~is #%literal $(key_comp matches 'is_now')
+       check { "x": 1 } == Map.by($key_comp){ "x": 1 } ~is #%literal $(key_comp matches '==')
+       check Map.by(is_now){ "x": 1 }  == Map.by($key_comp){ "x": 1 } ~is #%literal $(key_comp matches 'is_now')
        check Map.by($key_comp)([1, 2]) ~is Map.by($key_comp){ 1: 2 }
        check Map.by($key_comp){} ~is_a Map.by($key_comp).of(String, Number)
        check Map.by($key_comp){ "x": 1 } ~is_a Map.by($key_comp).of(String, Number)
@@ -1126,13 +1146,31 @@ block:
        check m4[0] ~is 1
        check m4 ~is_now MutableMap.by($key_comp){ 0: 1 }
        check m4 ~is_now MutableMap.by($key_comp)([0, 1])
+       check m4 ~is_a !Map
+       check m4 ~is_a !Map.by($key_comp)
+       check m4 ~is_a !Map.by(==)
+       check m4 ~is_a !Map.by(===)
+       check m4 ~is_a !Map.by(is_now)
+       check m4 ~is_a !Map.by(is_same_number_or_object)
+       check m4 ~is_a !Map.by(equals)
+       check m4 ~is_a MutableMap
        check m4 ~is_a MutableMap.by($key_comp)
-       check m4 is_a MutableMap.by(==) ~is is_equals
-       check m4 is_a MutableMap.by(is_now) ~is is_is_now
-       check MutableMap.by($key_comp){ "x": 1 } is_now MutableMap{ "x": 1 } ~is is_equals
-       check MutableMap.by($key_comp){ "x": 1 } is_now MutableMap.by(is_now){ "x": 1 } ~is is_is_now
-       check MutableMap{ "x": 1 }is_now MutableMap.by($key_comp){ "x": 1 } ~is is_equals
-       check MutableMap.by(is_now){ "x": 1 } is_now MutableMap.by($key_comp){ "x": 1 } ~is is_is_now
+       check m4 ~is_a $(if key_comp matches '==' | '' | '!') MutableMap.by(==)
+       check m4 ~is_a $(if key_comp matches '===' | '' | '!') MutableMap.by(===)
+       check m4 ~is_a $(if key_comp matches 'is_now' | '' | '!') MutableMap.by(is_now)
+       check m4 ~is_a $(if key_comp matches 'is_same_number_or_object' | '' | '!') MutableMap.by(is_same_number_or_object)
+       check m4 ~is_a $(if key_comp matches 'equals' | '' | '!') MutableMap.by(equals)
+       check m4 ~is_a !WeakMutableMap
+       check m4 ~is_a !WeakMutableMap.by($key_comp)
+       check m4 ~is_a !WeakMutableMap.by(==)
+       check m4 ~is_a !WeakMutableMap.by(===)
+       check m4 ~is_a !WeakMutableMap.by(is_now)
+       check m4 ~is_a !WeakMutableMap.by(is_same_number_or_object)
+       check m4 ~is_a !WeakMutableMap.by(equals)
+       check MutableMap.by($key_comp){ "x": 1 } is_now MutableMap{ "x": 1 } ~is #%literal $(key_comp matches '==')
+       check MutableMap.by($key_comp){ "x": 1 } is_now MutableMap.by(is_now){ "x": 1 } ~is #%literal $(key_comp matches 'is_now')
+       check MutableMap{ "x": 1 }is_now MutableMap.by($key_comp){ "x": 1 } ~is #%literal $(key_comp matches '==')
+       check MutableMap.by(is_now){ "x": 1 } is_now MutableMap.by($key_comp){ "x": 1 } ~is #%literal $(key_comp matches 'is_now')
        check [MutableMap.by($key_comp){ x: x }, $('...')] ~is_now [MutableMap.by($key_comp){ 1: 1 },
                                                                    MutableMap.by($key_comp){ 2: 2 },
                                                                    MutableMap.by($key_comp){ 3: 3 }]
@@ -1143,14 +1181,31 @@ block:
        check m5[boson] ~is 1
        check m5 ~is_now WeakMutableMap.by($key_comp){ boson: 1 }
        check m5 ~is_now WeakMutableMap.by($key_comp)([boson, 1])
-       check m5 ~is_a WeakMutableMap.by($key_comp)
+       check m5 ~is_a !Map
+       check m5 ~is_a !Map.by($key_comp)
+       check m5 ~is_a !Map.by(==)
+       check m5 ~is_a !Map.by(===)
+       check m5 ~is_a !Map.by(is_now)
+       check m5 ~is_a !Map.by(is_same_number_or_object)
+       check m5 ~is_a !Map.by(equals)
+       check m5 ~is_a MutableMap
        check m5 ~is_a MutableMap.by($key_comp)
-       check m5 is_a WeakMutableMap.by(==) ~is is_equals
-       check m5 is_a WeakMutableMap.by(is_now) ~is is_is_now
-       check WeakMutableMap.by($key_comp){ boson: 1 } is_now WeakMutableMap{ boson: 1 } ~is is_equals
-       check WeakMutableMap.by($key_comp){ boson: 1 } is_now WeakMutableMap.by(is_now){ boson: 1 } ~is is_is_now
-       check WeakMutableMap{ boson: 1 }is_now WeakMutableMap.by($key_comp){ boson: 1 } ~is is_equals
-       check WeakMutableMap.by(is_now){ boson: 1 } is_now WeakMutableMap.by($key_comp){ boson: 1 } ~is is_is_now
+       check m5 ~is_a $(if key_comp matches '==' | '' | '!') MutableMap.by(==)
+       check m5 ~is_a $(if key_comp matches '===' | '' | '!') MutableMap.by(===)
+       check m5 ~is_a $(if key_comp matches 'is_now' | '' | '!') MutableMap.by(is_now)
+       check m5 ~is_a $(if key_comp matches 'is_same_number_or_object' | '' | '!') MutableMap.by(is_same_number_or_object)
+       check m5 ~is_a $(if key_comp matches 'equals' | '' | '!') MutableMap.by(equals)
+       check m5 ~is_a WeakMutableMap
+       check m5 ~is_a WeakMutableMap.by($key_comp)
+       check m5 ~is_a $(if key_comp matches '==' | '' | '!') WeakMutableMap.by(==)
+       check m5 ~is_a $(if key_comp matches '===' | '' | '!') WeakMutableMap.by(===)
+       check m5 ~is_a $(if key_comp matches 'is_now' | '' | '!') WeakMutableMap.by(is_now)
+       check m5 ~is_a $(if key_comp matches 'is_same_number_or_object' | '' | '!') WeakMutableMap.by(is_same_number_or_object)
+       check m5 ~is_a $(if key_comp matches 'equals' | '' | '!') WeakMutableMap.by(equals)
+       check WeakMutableMap.by($key_comp){ boson: 1 } is_now WeakMutableMap{ boson: 1 } ~is #%literal $(key_comp matches '==')
+       check WeakMutableMap.by($key_comp){ boson: 1 } is_now WeakMutableMap.by(is_now){ boson: 1 } ~is #%literal $(key_comp matches 'is_now')
+       check WeakMutableMap{ boson: 1 }is_now WeakMutableMap.by($key_comp){ boson: 1 } ~is #%literal $(key_comp matches '==')
+       check WeakMutableMap.by(is_now){ boson: 1 } is_now WeakMutableMap.by($key_comp){ boson: 1 } ~is #%literal $(key_comp matches 'is_now')
        check [WeakMutableMap.by($key_comp){ x: x }, $('...')] ~is_now [WeakMutableMap.by($key_comp){ 1: 1 },
                                                                        WeakMutableMap.by($key_comp){ 2: 2 },
                                                                        WeakMutableMap.by($key_comp){ 3: 3 }]
@@ -1160,10 +1215,12 @@ block:
        boson := #false
        memory.gc()
        check m5.length() ~is 0'
+
   check_map_by ==
   check_map_by ===
   check_map_by is_now
   check_map_by is_same_number_or_object
+  check_map_by equals
 
   block:
     key_comp.def 'is_anything':
@@ -1183,12 +1240,6 @@ block:
     check m2o[42] ~is 9
     check m2o.keys().sort(math.less) ~is [3, 42]
 
-    key_comp.def 'equals':
-      ~equals: fun (a, b, recur): a == b
-      ~hash_code: fun (a, recur): Equatable.hash(a)
-    check_map_by equals
-
-  #void
 
 // splicing of repetitions
 block:

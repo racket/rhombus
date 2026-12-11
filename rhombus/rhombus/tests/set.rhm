@@ -655,21 +655,43 @@ block:
   check Set.by(===){ x, ... } ~is Set.by(===){ 1, 2, 3 }
 
   import rhombus/meta open
+  key_comp.def 'equals':
+    ~equals: fun (a, b, recur): a == b
+    ~hash_code: fun (a, recur): Equatable.hash(a)
+
   expr.macro 'check_set_by $(key_comp :: Term)':
     'block:
        use_static
-       def is_equals = (match '$key_comp' | '==': #true | ~else: #false)
-       def is_is_now = (match '$key_comp' | 'is_now': #true | ~else: #false)
        check Set.by($key_comp){} ~is Set.by($key_comp){}
+       check Set.by($key_comp){} ~is_a Set
        check Set.by($key_comp){} ~is_a Set.by($key_comp)
+       check Set.by($key_comp){} ~is_a $(if key_comp matches '==' | '' | '!') Set.by(==)
+       check Set.by($key_comp){} ~is_a $(if key_comp matches '===' | '' | '!') Set.by(===)
+       check Set.by($key_comp){} ~is_a $(if key_comp matches 'is_now' | '' | '!') Set.by(is_now)
+       check Set.by($key_comp){} ~is_a $(if key_comp matches 'is_same_number_or_object' | '' | '!') Set.by(is_same_number_or_object)
+       check Set.by($key_comp){} ~is_a $(if key_comp matches 'equals' | '' | '!') Set.by(equals)
+       check Set.by($key_comp){} ~is_a !MutableSet
+       check Set.by($key_comp){} ~is_a !MutableSet.by($key_comp)
+       check Set.by($key_comp){} ~is_a !MutableSet.by(==)
+       check Set.by($key_comp){} ~is_a !MutableSet.by(===)
+       check Set.by($key_comp){} ~is_a !MutableSet.by(is_now)
+       check Set.by($key_comp){} ~is_a !MutableSet.by(is_same_number_or_object)
+       check Set.by($key_comp){} ~is_a !MutableSet.by(equals)
+       check Set.by($key_comp){} ~is_a !WeakMutableSet
+       check Set.by($key_comp){} ~is_a !WeakMutableSet.by($key_comp)
+       check Set.by($key_comp){} ~is_a !WeakMutableSet.by(==)
+       check Set.by($key_comp){} ~is_a !WeakMutableSet.by(===)
+       check Set.by($key_comp){} ~is_a !WeakMutableSet.by(is_now)
+       check Set.by($key_comp){} ~is_a !WeakMutableSet.by(is_same_number_or_object)
+       check Set.by($key_comp){} ~is_a !WeakMutableSet.by(equals)
        check Set.by($key_comp)(1) ~is Set.by($key_comp){ 1 }
        check Set.by($key_comp){} ~is_a Set.by($key_comp).of(String)
-       check Set.by($key_comp){} is_a Set.by(==) ~is is_equals
-       check Set.by($key_comp){} is_a Set.by(is_now) ~is is_is_now
-       check Set.by($key_comp){ "x"} == { "x" } ~is is_equals
-       check Set.by($key_comp){ "x" } == Set.by(is_now){ "x" } ~is is_is_now
-       check { "x" } == Set.by($key_comp){ "x" } ~is is_equals
-       check Set.by(is_now){ "x" }  == Set.by($key_comp){ "x" } ~is is_is_now
+       check Set.by($key_comp){} is_a Set.by(==) ~is #%literal $(key_comp matches '==')
+       check Set.by($key_comp){} is_a Set.by(is_now) ~is #%literal $(key_comp matches 'is_now')
+       check Set.by($key_comp){ "x"} == { "x" } ~is #%literal $(key_comp matches '==')
+       check Set.by($key_comp){ "x" } == Set.by(is_now){ "x" } ~is #%literal $(key_comp matches 'is_now')
+       check { "x" } == Set.by($key_comp){ "x" } ~is #%literal $(key_comp matches '==')
+       check Set.by(is_now){ "x" }  == Set.by($key_comp){ "x" } ~is #%literal $(key_comp matches 'is_now')
        check Set.by($key_comp){ "x" } ~is_a Set.by($key_comp).of(String)
        check Set.by($key_comp){ "x" } is_a Set.by($key_comp).of(String) ~is #true
        check Set.by($key_comp){ "x" } is_a Set.by($key_comp).of(Number) ~is #false
@@ -703,13 +725,33 @@ block:
        check 0 in m4 ~is #true
        check m4 ~is_now MutableSet.by($key_comp){ 0 }
        check m4 ~is_now MutableSet.by($key_comp)(0)
+       check m4 ~is_a !Set
+       check m4 ~is_a !Set.by($key_comp)
+       check m4 ~is_a !Set.by(==)
+       check m4 ~is_a !Set.by(===)
+       check m4 ~is_a !Set.by(is_now)
+       check m4 ~is_a !Set.by(is_same_number_or_object)
+       check m4 ~is_a !Set.by(equals)
+       check m4 ~is_a MutableSet
        check m4 ~is_a MutableSet.by($key_comp)
-       check m4 is_a MutableSet.by(==) ~is is_equals
-       check m4 is_a MutableSet.by(is_now) ~is is_is_now
-       check MutableSet.by($key_comp){ "x" } is_now MutableSet{ "x" } ~is is_equals
-       check MutableSet.by($key_comp){ "x" } is_now MutableSet.by(is_now){ "x" } ~is is_is_now
-       check MutableSet{ "x" }is_now MutableSet.by($key_comp){ "x" } ~is is_equals
-       check MutableSet.by(is_now){ "x" } is_now MutableSet.by($key_comp){ "x" } ~is is_is_now
+       check m4 ~is_a $(if key_comp matches '==' | '' | '!') MutableSet.by(==)
+       check m4 ~is_a $(if key_comp matches '===' | '' | '!') MutableSet.by(===)
+       check m4 ~is_a $(if key_comp matches 'is_now' | '' | '!') MutableSet.by(is_now)
+       check m4 ~is_a $(if key_comp matches 'is_same_number_or_object' | '' | '!') MutableSet.by(is_same_number_or_object)
+       check m4 ~is_a $(if key_comp matches 'equals' | '' | '!') MutableSet.by(equals)
+       check m4 ~is_a !WeakMutableSet
+       check m4 ~is_a !WeakMutableSet.by($key_comp)
+       check m4 ~is_a !WeakMutableSet.by(==)
+       check m4 ~is_a !WeakMutableSet.by(===)
+       check m4 ~is_a !WeakMutableSet.by(is_now)
+       check m4 ~is_a !WeakMutableSet.by(is_same_number_or_object)
+       check m4 ~is_a !WeakMutableSet.by(equals)
+       check m4 is_a MutableSet.by(==) ~is #%literal $(key_comp matches '==')
+       check m4 is_a MutableSet.by(is_now) ~is #%literal $(key_comp matches 'is_now')
+       check MutableSet.by($key_comp){ "x" } is_now MutableSet{ "x" } ~is #%literal $(key_comp matches '==')
+       check MutableSet.by($key_comp){ "x" } is_now MutableSet.by(is_now){ "x" } ~is #%literal $(key_comp matches 'is_now')
+       check MutableSet{ "x" }is_now MutableSet.by($key_comp){ "x" } ~is #%literal $(key_comp matches '==')
+       check MutableSet.by(is_now){ "x" } is_now MutableSet.by($key_comp){ "x" } ~is #%literal $(key_comp matches 'is_now')
        check [MutableSet.by($key_comp){ x }, $('...')] ~is_now [MutableSet.by($key_comp){ 1 },
                                                                 MutableSet.by($key_comp){ 2 },
                                                                 MutableSet.by($key_comp){ 3 }]
@@ -720,13 +762,33 @@ block:
        check boson in m5 ~is #true
        check m5 ~is_now WeakMutableSet.by($key_comp){ boson }
        check m5 ~is_now WeakMutableSet.by($key_comp)(boson)
+       check m5 ~is_a !Set
+       check m5 ~is_a !Set.by($key_comp)
+       check m5 ~is_a !Set.by(==)
+       check m5 ~is_a !Set.by(===)
+       check m5 ~is_a !Set.by(is_now)
+       check m5 ~is_a !Set.by(is_same_number_or_object)
+       check m5 ~is_a !Set.by(equals)
+       check m5 ~is_a MutableSet
+       check m5 ~is_a MutableSet.by($key_comp)
+       check m5 ~is_a $(if key_comp matches '==' | '' | '!') MutableSet.by(==)
+       check m5 ~is_a $(if key_comp matches '===' | '' | '!') MutableSet.by(===)
+       check m5 ~is_a $(if key_comp matches 'is_now' | '' | '!') MutableSet.by(is_now)
+       check m5 ~is_a $(if key_comp matches 'is_same_number_or_object' | '' | '!') MutableSet.by(is_same_number_or_object)
+       check m5 ~is_a $(if key_comp matches 'equals' | '' | '!') MutableSet.by(equals)
+       check m5 ~is_a WeakMutableSet
        check m5 ~is_a WeakMutableSet.by($key_comp)
-       check m5 is_a WeakMutableSet.by(==) ~is is_equals
-       check m5 is_a WeakMutableSet.by(is_now) ~is is_is_now
-       check WeakMutableSet.by($key_comp){ boson } is_now WeakMutableSet{ boson } ~is is_equals
-       check WeakMutableSet.by($key_comp){ boson } is_now WeakMutableSet.by(is_now){ boson } ~is is_is_now
-       check WeakMutableSet{ boson }is_now WeakMutableSet.by($key_comp){ boson } ~is is_equals
-       check WeakMutableSet.by(is_now){ boson } is_now WeakMutableSet.by($key_comp){ boson } ~is is_is_now
+       check m5 ~is_a $(if key_comp matches '==' | '' | '!') WeakMutableSet.by(==)
+       check m5 ~is_a $(if key_comp matches '===' | '' | '!') WeakMutableSet.by(===)
+       check m5 ~is_a $(if key_comp matches 'is_now' | '' | '!') WeakMutableSet.by(is_now)
+       check m5 ~is_a $(if key_comp matches 'is_same_number_or_object' | '' | '!') WeakMutableSet.by(is_same_number_or_object)
+       check m5 ~is_a $(if key_comp matches 'equals' | '' | '!') WeakMutableSet.by(equals)
+       check m5 is_a WeakMutableSet.by(==) ~is #%literal $(key_comp matches '==')
+       check m5 is_a WeakMutableSet.by(is_now) ~is #%literal $(key_comp matches 'is_now')
+       check WeakMutableSet.by($key_comp){ boson } is_now WeakMutableSet{ boson } ~is #%literal $(key_comp matches '==')
+       check WeakMutableSet.by($key_comp){ boson } is_now WeakMutableSet.by(is_now){ boson } ~is #%literal $(key_comp matches 'is_now')
+       check WeakMutableSet{ boson }is_now WeakMutableSet.by($key_comp){ boson } ~is #%literal $(key_comp matches '==')
+       check WeakMutableSet.by(is_now){ boson } is_now WeakMutableSet.by($key_comp){ boson } ~is #%literal $(key_comp matches 'is_now')
        check [WeakMutableSet.by($key_comp){ x }, $('...')] ~is_now [WeakMutableSet.by($key_comp){ 1 },
                                                                     WeakMutableSet.by($key_comp){ 2 },
                                                                     WeakMutableSet.by($key_comp){ 3 }]
@@ -734,10 +796,12 @@ block:
        boson := #false
        memory.gc()
        check m5.length() ~is 0'
+
   check_set_by ==
   check_set_by ===
   check_set_by is_now
   check_set_by is_same_number_or_object
+  check_set_by equals
 
   block:
     key_comp.def 'is_anything':
@@ -756,13 +820,6 @@ block:
     check "any non-42 value" in m2 ~is #true
     check 42 in m2 ~is #true
     check m2.to_list().sort(math.less) ~is [3, 42]
-
-    key_comp.def 'equals':
-      ~equals: fun (a, b, recur): a == b
-      ~hash_code: fun (a, recur): Equatable.hash(a)
-    check_set_by equals
-
-  #void
 
 // splicing of repetitions
 block:
