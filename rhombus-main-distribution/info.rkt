@@ -22,6 +22,8 @@
     "rhombus-icons"
     "rhombus-logo"
 
+    "slideshow-exe"
+
     "drracket-core"
     "xrepl"
     "expeditor"
