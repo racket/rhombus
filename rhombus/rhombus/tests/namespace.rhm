@@ -411,7 +411,7 @@ block:
       export def y = 2
     def plain_z = 3
     alias 'ns.z': 'plain_z'
-    check [ns.x, ns.y, ns.z] ~is [1, 2, 3]  
+    check [ns.x, ns.y, ns.z] ~is [1, 2, 3]
   check ns.x ~is 1
 
 block:
@@ -451,3 +451,16 @@ check:
   namespace ~extend nonesuch:
     #void
   ~throws "name to extend is not bound as a namespace"
+
+check:
+  import rhombus/meta open
+  namespace A:
+    export:
+      x
+    def x = 1
+  namespace B:
+    export:
+      only_space expr:
+        A.x
+  B.x
+  ~is 1

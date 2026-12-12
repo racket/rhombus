@@ -16,7 +16,6 @@
          "name-root.rkt"
          "name-root-space.rkt"
          "name-root-ref.rkt"
-         "parens.rkt"
          "export-check.rkt"
          "name-prefix.rkt"
          "alias-define.rkt")
@@ -234,7 +233,7 @@
            (define ids (syntax->list #'(id ...)))
            (define out-id (or use-out-id (car (reverse ids))))
            (for/fold ([ht ht]) ([space-sym (in-list (if spaces
-                                                        spaces
+                                                        (hash-keys spaces)
                                                         (cons #f (syntax-local-module-interned-scope-symbols))))]
                                 #:when (use-space? space-sym spaces-mode spaces))
              (define id (dotted-binding-id ids space-sym))
