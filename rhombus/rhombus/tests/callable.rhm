@@ -5,9 +5,7 @@ use_static
 class O(v):
   nonfinal
 class O2(w):
-  extends O  
-
-O2("B1", "B1")
+  extends O
 
 class A0():
   implements Callable
@@ -137,14 +135,30 @@ block:
 block:
   class Proc(name):
     private implements Callable
-    private override
-    | call(): #void
-    private implements Printable
-    private override describe(mode, recur):
-      "#<function:" +& name +& ">"
+    private override call(): #void
   check:
     Proc("ok")() ~is #void
-    to_string(Proc("ok")) ~is "#<function:ok>"
+    repr(Proc("ok")) ~is "Proc(\"ok\")"
+
+block:
+  class Proc(name):
+    opaque
+    private implements Callable
+    private override call(): #void
+  check:
+    Proc("ok")() ~is #void
+    repr(Proc("ok")) ~is "Proc(....)"
+
+block:
+  class Proc(name):
+    private implements Callable
+    private override call(): #void
+    private implements Printable
+    private override describe(mode, recur):
+      "#<proc:" +& name +& ">"
+  check:
+    Proc("ok")() ~is #void
+    repr(Proc("ok")) ~is "#<proc:ok>"
 
 check:
   A0() ~is_a Function

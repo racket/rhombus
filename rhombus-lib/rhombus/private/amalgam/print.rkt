@@ -195,7 +195,9 @@
              (write (path->bytes v) op))])
          (display ")" op))])]
     [(and (procedure? v)
-          (not (printer-ref v #f)))
+          (not (or (printer? v)
+                   (struct? v)
+                   (print-field-shapes? v))))
      (define kind (cond
                     [(continuation? v) "continuation"]
                     [(parameter? v) "context-parameter"]
@@ -314,7 +316,7 @@
   (cond
     [(hash-ref ht v #f)
      => (lambda (ref) ref)]
-    [(struct-type? v)  ; check early no property-based predicate accidenatlly applies
+    [(struct-type? v)  ; check early no property-based predicate accidentally applies
      (default-print v mode ht)]
     [(printer-ref v #f)
      => (lambda (printer)
