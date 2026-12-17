@@ -217,3 +217,40 @@ block:
     dynamic(OwnArity())(3) ~is 4
     dynamic(OwnArity()).arity() ~is "yes"
     dynamic(OwnArity()).map([1, 2]) ~is [2, 3]
+
+block:
+  class U(name):
+    nonfinal
+  class V(who):
+    extends U
+    nonfinal
+  class A():
+    extends V
+    implements Callable
+    override call(x): x+1
+  class B():
+    extends V
+    implements Callable
+    override call(x): x-1
+  fun make(who) :: A || B:
+    match who
+    | #'A:
+        A("A", #'A)
+    | #'B:
+        B("B", #'B)
+  check:
+    make(#'A).name ~is "A"
+    make(#'A).who ~is #'A
+    make(#'A).map([1, 2]) ~is [2, 3]
+    make(#'B).name ~is "B"
+    make(#'B).who ~is #'B
+    make(#'B).map([1, 2]) ~is [0, 1]
+  block:
+    use_dynamic
+    check:
+      dynamic(make(#'A)).name ~is "A"
+      dynamic(make(#'A)).who ~is #'A
+      dynamic(make(#'A)).map([1, 2]) ~is [2, 3]
+      dynamic(make(#'B)).name ~is "B"
+      dynamic(make(#'B)).who ~is #'B
+      dynamic(make(#'B)).map([1, 2]) ~is [0, 1]

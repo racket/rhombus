@@ -39,16 +39,17 @@
        (define a-len (length as))
        (define b-len (length bs))
        (cond
-         [(and (> a-len b-len)
+         [(and (a-len . <= . b-len)
+               (andmap same-alts-ids? as (list-tail bs (- b-len a-len))))
+          bs]
+         [(and (a-len . > . b-len)
                (andmap same-alts-ids? (list-tail as (- a-len b-len)) bs))
           as]
-         [(and (> b-len a-len)
-               (andmap same-alts-ids? (list-tail bs (- b-len a-len)) as))
-          bs]
          [else
-          (map union-alts-ids
-               (pad as (- b-len a-len))
-               (pad bs (- a-len b-len)))])])))
+          (simplify-result
+           (map union-alts-ids
+                (pad as (- b-len a-len))
+                (pad bs (- a-len b-len))))])])))
 
 (define-for-syntax (union-alts-ids a b)
   (let ([as (if (identifier? a) (list a) (syntax->list a))]
@@ -60,8 +61,7 @@
        (append
         (for/list ([a (in-list as)]
                    #:unless (for/or ([b (in-list bs)])
-                              (free-identifier=? (in-dot-provider-space a)
-                                                 (in-dot-provider-space b))))
+                              (same-dot-provider-id? a b)))
           a)
         bs)])))
 
@@ -73,18 +73,18 @@
          (let ([a-len (length as)]
                [b-len (length bs)])
            (for/fold ([common '()]
-                      #:result (and (pair? common)
-                                    (if (and (null? (cdr common))
-                                             (identifier? (car common)))
-                                        (car common)
-                                        common)))
+                      [prev-sames #f]
+                      #:result (simplify-result common))
                      ([a (in-list (reverse (list-tail as (max 0 (- a-len b-len)))))]
                       [b (in-list (reverse (list-tail bs (max 0 (- b-len a-len)))))])
              (define sames (common-alts-ids a b))
-             #:break (null? sames)
-             (if (null? (cdr sames))
-                 (cons (car sames) common)
-                 (cons sames common)))))))
+             #:break (or (null? sames)
+                         (and prev-sames
+                              (subset-alts-ids? sames prev-sames)))
+             (values (if (null? (cdr sames))
+                         (cons (car sames) common)
+                         (cons sames common))
+                     sames))))))
 
 (define-for-syntax (common-alts-ids a b)
   (let ([as (if (identifier? a) (list a) (syntax->list a))]
@@ -95,9 +95,21 @@
       [else
        (for/list ([a (in-list as)]
                   #:when (for/or ([b (in-list bs)])
-                           (free-identifier=? (in-dot-provider-space a)
-                                              (in-dot-provider-space b))))
+                           (same-dot-provider-id? a b)))
          a)])))
+
+(define-for-syntax (simplify-result as)
+  (and (pair? as)
+       (if (and (null? (cdr as))
+                (identifier? (car as)))
+           (car as)
+           as)))
+
+(define-for-syntax (same-dot-provider-id? a b)
+  (and (identifier? a)
+       (identifier? b)
+       (free-identifier=? (in-dot-provider-space a)
+                          (in-dot-provider-space b))))
 
 (define-for-syntax (same-alts-ids? a b)
   (let ([as (if (identifier? a) (list a) (syntax->list a))]
@@ -105,10 +117,12 @@
     (and as
          bs
          (= (length as) (length bs))
-         (for/and ([a (in-list as)])
-           (for/or ([b (in-list bs)])
-             (free-identifier=? (in-dot-provider-space a)
-                                (in-dot-provider-space b)))))))
+         (subset-alts-ids? as bs))))
+
+(define-for-syntax (subset-alts-ids? as bs)
+  (for/and ([a (in-list as)])
+    (for/or ([b (in-list bs)])
+      (same-dot-provider-id? a b))))
 
 (define-for-syntax (pad l n)
   (if (n . > . 0)
