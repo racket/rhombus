@@ -23,7 +23,8 @@
 (define-for-syntax (build-alias-definitions stx
                                             old-name-seq
                                             new-name-name new-name-extends
-                                            only-spaces except-spaces)
+                                            only-spaces except-spaces
+                                            #:alias-extensions? [alias-extensions? #t])
   (apply
    append
    (for/list ([space-sym (in-list (or only-spaces
@@ -54,13 +55,13 @@
           #`(make-rename-transformer (quote-syntax #,old-id-in-space))
           #:form stx)
          (cond
-           [(and (eq? space-sym 'rhombus/namespace)
+           [(and alias-extensions?
+                 (eq? space-sym 'rhombus/namespace)
                  (extensible-name-root (list old-id-in-space)))
             => (lambda (list-name-root-id)
                  (define name-root-id (car list-name-root-id))
                  ;; also alias any extensions
                  (define out-int-id (out-of-name-root-space old-id))
-                 (define done-root-ids null)
                  (define aliases
                    (let ns-loop ([out-int-id out-int-id] [name-root-id name-root-id])
                      (define prefix (string-append (symbol->immutable-string (syntax-e old-id))

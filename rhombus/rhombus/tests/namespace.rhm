@@ -455,12 +455,29 @@ check:
 check:
   import rhombus/meta open
   namespace A:
-    export:
-      x
-    def x = 1
+    export def x = 1
   namespace B:
     export:
       only_space expr:
         A.x
   B.x
+  ~is 1
+
+check:
+  namespace E
+  def E.x = 1
+  namespace N
+  namespace ~extend N:
+    export E
+  N.E.x
+  ~is 1
+
+check:
+  namespace E
+  namespace ~extend E:
+    export def x = 1
+  namespace N
+  namespace ~extend N:
+    export E
+  N.E.x
   ~is 1
