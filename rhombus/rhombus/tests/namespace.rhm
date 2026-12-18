@@ -472,12 +472,16 @@ check:
   N.E.x
   ~is 1
 
-check:
+block:
   namespace E
   namespace ~extend E:
     export def x = 1
   namespace N
   namespace ~extend N:
     export E
-  N.E.x
-  ~is 1
+  namespace W:
+    export N
+  check:
+    E.x ~is 1
+    N.E.x ~is 1
+    W.N.E.x ~is 1

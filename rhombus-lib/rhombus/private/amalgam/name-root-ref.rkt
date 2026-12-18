@@ -9,6 +9,7 @@
                      shrubbery/print
                      "srcloc.rkt"
                      "id-binding.rkt"
+                     "extension-rename-transformer.rkt"
                      "origin.rkt")
          "name-root-space.rkt")
 
@@ -167,7 +168,11 @@
                 (non-portal-ref form-id field-id tail)]
                [else
                 (define id (get-id in-space #f #f))
-                (values id tail)]))
+                (values (and id
+                             ;; skip the rename transformer to avoid 'not-free-identifier=?
+                             (or (extension-rename-transformer-alias-target id)
+                                 id))
+                        tail)]))
            (syntax-parse stxes
              #:datum-literals (op parens group |.|)
              [(form-id (op |.|) field:identifier . tail)

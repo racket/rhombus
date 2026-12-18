@@ -328,3 +328,28 @@ check:
      »'
   do
   ~is "y"
+
+block:
+  import rhombus/meta open
+  def x = 1
+  alias 'y': 'x'
+  namespace N
+  alias 'N.y': 'y'
+  namespace E
+  alias 'E.y': 'N.y'
+  alias 'S': 'E'
+  namespace W
+  alias 'W.y': 'S.y'
+  alias 'z': 'W.y'
+  expr.macro 'do':
+    check:
+      syntax_meta.equal_binding('y', 'x') ~is #true
+      syntax_meta.equal_binding('N.y', 'y') ~is #true
+      syntax_meta.equal_binding('E.y', 'N.y') ~is #true
+      syntax_meta.equal_binding('S', 'E', namespace_meta.space) ~is #true
+      syntax_meta.equal_binding('S.y', 'E.y') ~is #true
+      syntax_meta.equal_binding('W.y', 'S.y') ~is #true
+      syntax_meta.equal_binding('z', 'W.y') ~is #true
+      syntax_meta.equal_binding('z', 'x') ~is #true
+    '#void'
+  do

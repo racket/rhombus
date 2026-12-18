@@ -6,7 +6,8 @@
                      enforest/syntax-local
                      "dotted-sequence.rkt"
                      "introducer.rkt"
-                     "srcloc.rkt")
+                     "srcloc.rkt"
+                     "extension-rename-transformer.rkt")
          "name-root-ref.rkt")
 
 (begin-for-syntax
@@ -64,25 +65,20 @@
              #:with tail-name tail-name)
     (pattern ::dotted-identifier)))
 
-(begin-for-syntax
-  (struct extension-rename-transformer (id extends-ids)
-    #:property prop:rename-transformer 0)
-  (define (id-as-ext-target tmp)
-    (syntax-property tmp 'not-free-identifier=? #t)))
-
 (define-for-syntax (build-definitions/maybe-extension space-sym name-in extends rhs
                                                       #:simple-rhs? [simple-rhs? #f])
-  (define name ((space->introducer space-sym) name-in))
+  (define intro (space->introducer space-sym))
+  (define name (intro name-in))
   (cond
     [(syntax-e extends)
      (define (make-rhs tmp)
-       #`(define-syntax #,name (extension-rename-transformer (quote-syntax #,(id-as-ext-target tmp))
-                                                             (quote-syntax #,extends))))
+       #`(define-syntaxes (#,name) (make-extension-rename-transformer (quote-syntax #,tmp)
+                                                                      (quote-syntax #,extends))))
      (cond
        [simple-rhs?
         (list (make-rhs rhs))]
        [else
-        (define tmp ((space->introducer space-sym)
+        (define tmp (intro
                      ((make-syntax-introducer)
                       (datum->syntax #f (syntax-e name) name))))
         (list
@@ -96,19 +92,20 @@
                                                             #:form [form-stx-or-string "def"])
   (define intro (space->introducer space-sym))
   (define name (intro name-in))
+  (define relocate-to-form (make-relocate-to-form form-stx-or-string))
   (with-syntax ([define-syntaxes (syntax-raw-property #'define-syntaxes (extract-form-name form-stx-or-string))])
     (cond
       [(syntax-e extends)
        (define tmp (intro (car (generate-temporaries (list name)))))
        #`(begin
-           #,((make-relocate-to-form form-stx-or-string)
+           #,(relocate-to-form
               #`(define-syntaxes (#,tmp) (let ([#,name #,rhs])
                                            #,name)))
-           #,((make-relocate-to-form form-stx-or-string)
-              #`(define-syntaxes (#,name) (extension-rename-transformer (quote-syntax #,(id-as-ext-target tmp))
-                                                                        (quote-syntax #,extends)))))]
+           #,(relocate-to-form
+              #`(define-syntaxes (#,name) (make-extension-rename-transformer (quote-syntax #,tmp)
+                                                                             (quote-syntax #,extends)))))]
       [else
-       ((make-relocate-to-form form-stx-or-string)
+       (relocate-to-form
         #`(define-syntaxes (#,name) #,rhs))])))
 
 (define-for-syntax (build-syntax-definitions/maybe-extension space-syms name-in extends rhs
@@ -116,24 +113,25 @@
                                                              #:form [form-stx-or-string "def"])
   (define names (for/list ([space-sym (in-list space-syms)])
                   ((space->introducer space-sym) name-in)))
+  (define relocate-to-form (make-relocate-to-form form-stx-or-string))
   (with-syntax ([define-syntaxes (syntax-raw-property #'define-syntaxes (extract-form-name form-stx-or-string))])
     (cond
       [(syntax-e extends)
        (define tmps (for/list ([space-sym (in-list space-syms)])
                       ((space->introducer space-sym) (car (generate-temporaries (list name-in))))))
-       (map
-        (make-relocate-to-form form-stx-or-string)
-        (cons
+       (cons
+        (relocate-to-form
          #`(define-syntaxes (#,@tmps #,@extra-names)
              (let-values ([(#,@names #,@extra-names) #,rhs])
-               (values #,@names #,@extra-names)))
-         (for/list ([name (in-list names)]
-                    [tmp (in-list tmps)])
-           #`(define-syntaxes (#,name) (extension-rename-transformer (quote-syntax #,(id-as-ext-target tmp))
-                                                                     (quote-syntax #,extends))))))]
+               (values #,@names #,@extra-names))))
+        (for/list ([name (in-list names)]
+                   [tmp (in-list tmps)])
+          (relocate-to-form
+           #`(define-syntaxes (#,name) (make-extension-rename-transformer (quote-syntax #,tmp)
+                                                                          (quote-syntax #,extends))))))]
       [else
        (list
-        ((make-relocate-to-form form-stx-or-string)
+        (relocate-to-form
          #`(define-syntaxes (#,@names #,@extra-names) #,rhs)))])))
 
 (define-for-syntax (extract-form-name form-name)
@@ -155,14 +153,14 @@
 (define-for-syntax (identifier-extension-binding? id prefix [phase (syntax-local-phase-level)])
   (cond
     [(not (eqv? phase (syntax-local-phase-level)))
-     ;; we can only check afor a rename transformer in `(syntax-local-phase-level)`;
+     ;; we can only check for a rename transformer in `(syntax-local-phase-level)`;
      ;; for other phases, assume that textual extension implies binding extension,
      ;; since namespace-name shadowing should not be possible at an export position
      #t]
     [else
      (syntax-local-value* id (lambda (v)
                                (cond
-                                 [(extension-rename-transformer? v)                                   
+                                 [(extension-rename-transformer? v)
                                   ;; note that a chain of extension rename transformers is possible,
                                   ;; so that's why we have this check inside `syntax-local-value*`
                                   ;; instead of outside

@@ -28,7 +28,8 @@
 ){
 
  Defines @rhombus(new_id_or_op_name) to be an alias for
- @rhombus(orig_id_or_op_name). By default, the new name is bound in all
+ @rhombus(orig_id_or_op_name) in the sense of
+ @rhombus(syntax_meta.equal_binding). By default, the new name is bound in all
  @tech(~doc: meta_doc){spaces} where the original name is bound (before
  the @rhombus(alias, ~defn) form). The original name must be bound in
  some space.
@@ -48,5 +49,11 @@
     alias '%': 'mod'
     5 % 2
 )
+
+@(history:
+    ~changed "1.1.0.4":
+      @elem{Changed to guarantee that @rhombus(new_id_or_op_name) is
+            @rhombus(syntax_meta.equal_binding) to
+            @rhombus(orig_id_or_op_name).})
 
 }

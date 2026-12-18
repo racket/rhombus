@@ -6,25 +6,24 @@
                      enforest/hier-name-parse
                      "name-path-op.rkt"
                      "introducer.rkt"
-                     "id-binding.rkt")
-         "name-root.rkt"
+                     "id-binding.rkt"
+                     "extension-rename-transformer.rkt")
          "name-root-space.rkt"
          "name-root-ref.rkt"
-         "space-parse.rkt"
          "dotted-sequence-parse.rkt"
          (only-in "forwarding-sequence.rkt" rhombus-forward))
 
 (provide (for-syntax build-alias-definitions))
 
 (begin-for-syntax
-  (struct alias-defn (space-sym id extends rhs)
+  (struct alias-defn (space-sym id extends make-rhs)
     #:authentic))
 
 (define-for-syntax (build-alias-definitions stx
                                             old-name-seq
                                             new-name-name new-name-extends
                                             only-spaces except-spaces
-                                            #:alias-extensions? [alias-extensions? #t])
+                                            #:alias? [alias? #t])
   (apply
    append
    (for/list ([space-sym (in-list (or only-spaces
@@ -51,11 +50,13 @@
              old-id-in-space)
         (cons
          (build-syntax-definition/maybe-extension
-          space-sym new-name-name new-name-extends
-          #`(make-rename-transformer (quote-syntax #,old-id-in-space))
+          space-sym new-name-name #'#f
+          #`(maybe-extension-rename-transformer (quote-syntax #,old-id-in-space)
+                                                (quote-syntax #,new-name-extends)
+                                                (quote #,alias?))
           #:form stx)
          (cond
-           [(and alias-extensions?
+           [(and alias?
                  (eq? space-sym 'rhombus/namespace)
                  (extensible-name-root (list old-id-in-space)))
             => (lambda (list-name-root-id)
@@ -85,6 +86,9 @@
                                                          (symbol->immutable-string (syntax-e new-name-name))
                                                          "."
                                                          (substring (symbol->immutable-string sym) (string-length prefix)))))
+                        ;; so that the rename transformer is skipped to avoid 'not-free-identifier=?
+                        (define target (or (extension-rename-transformer-alias-target id)
+                                           id))
                         (cons
                          ;; aliases can turn a tree of namespaces into a DAG,
                          ;; so gather all relevant "extends" for a given binding
@@ -92,12 +96,15 @@
                          (alias-defn
                           space (datum->syntax new-name-name ext-sym new-name-name)
                           (list ((make-interned-syntax-introducer 'rhombus/namespace) new-name-name))
-                          #`(make-rename-transformer (quote-syntax #,id)))
+                          (lambda (extends)
+                            #`(maybe-extension-rename-transformer (quote-syntax #,target)
+                                                                  (quote-syntax #,extends)
+                                                                  (quote #,alias?))))
                          (if (eq? space 'rhombus/namespace)
                              (ns-loop id* id)
                              null))))))
                  (if (pair? aliases)
-                     ;; in case this `alias` form is after `export`, fon't export individual
+                     ;; in case this `alias` form is after `export`, don't export individual
                      ;; extensions, because that would use the last component of the extension's
                      ;; name; instead, leave export of extensions up to exporting the namespace
                      (append (list #'(rhombus-forward #:suspend-export))
@@ -117,7 +124,7 @@
 
 
 (define-for-syntax (aliases->defs aliases stx)
-  ;; merge `extends` lists for multiple bindingings of the same identifier
+  ;; merge `extends` lists for multiple bindings of the same identifier
   (define ht
     (for/fold ([ht (hash)]) ([a (in-list aliases)])
       (define key (cons (alias-defn-space-sym a)
@@ -137,7 +144,6 @@
   (for*/list ([l (in-hash-values ht)]
               [a (in-list l)])
     (build-syntax-definition/maybe-extension
-     (alias-defn-space-sym a) (alias-defn-id a)
-     (datum->syntax #f (alias-defn-extends a))
-     (alias-defn-rhs a)
+     (alias-defn-space-sym a) (alias-defn-id a) #'#f
+     ((alias-defn-make-rhs a) (datum->syntax #f (alias-defn-extends a)))
      #:form stx)))
