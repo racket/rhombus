@@ -14,15 +14,19 @@
                 ...'
 ){
 
- Binds the identifiers of @nontermref(bind)s to the values of @rhombus(rhs_expr) or the
- @rhombus(body) sequence. The @rhombus(body) itself can include
- definitions, and it normally ends with an expression to provide the
- result values.
+ Binds the identifiers of @nontermref(values_bind) to the values of
+ @rhombus(rhs_expr) or the @rhombus(body) sequence. The @rhombus(body)
+ itself can include definitions, and it must end with an expression to
+ provide the result values.
 
- A @nontermref(bind) in @rhombus(values_bind) can be just an identifier or @nontermref(id_name), or it
- can be constructed with a binding operator, such as a pattern form or
- @rhombus(::) for annotations. The number of result values must match
- the number of @nontermref(bind)s. Static information is gathered from
+ A @rhombus(values_bind) is typically just a single @nontermref(bind),
+ but it can also be a parenthesized sequence of @nontermref(bind)s
+ (indicating use of the implicit @rhombus(#%parens, ~bind)) or an
+ explicit @rhombus(values, ~bind) pattern. A @nontermref(bind) can be
+ just an identifier or @nontermref(id_name), or it can be constructed
+ with a binding operator, such as a pattern form or @rhombus(::) for
+ annotations. The number of result values must match the arity of
+ @rhombus(values_bind). Static information is gathered from
  @rhombus(rhs_expr) or @rhombus(body) and propagated to
  @rhombus(values_bind) as described in @secref(~doc: model_doc, "static-info-rules").
 
