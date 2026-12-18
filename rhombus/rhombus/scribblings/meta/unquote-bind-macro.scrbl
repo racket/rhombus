@@ -28,6 +28,16 @@ bindings versus @rhombus(::, ~bind) and
 
 }
 
+@doc(
+  ~meta
+  def unquote_bind_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(unquote_bind, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+}
+
 
 @doc(
   ~nonterminal:

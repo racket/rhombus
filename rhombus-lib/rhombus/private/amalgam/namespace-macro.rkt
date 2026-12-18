@@ -30,19 +30,22 @@
          "syntax-parameter.rkt"
          (submod "namespace.rkt" for-exports))
 
-(provide (for-space rhombus/space
-                    namespace)
-         (for-syntax (for-space rhombus/namespace
-                                namespace_meta)))
-
-(begin-for-syntax
-  (define-name-root namespace_meta
-    #:fields
-    ([Exports namespace_meta.Exports])))
+(provide (for-syntax
+          (for-space rhombus/namespace
+                     namespace_meta)))
 
 (define+provide-space namespace rhombus/namespace
   #:fields
   (interleave))
+
+(begin-for-syntax
+  (define-name-root namespace_meta
+    #:fields
+    (space
+     [Exports namespace_meta.Exports])))
+
+(define-for-syntax space
+  (space-syntax rhombus/namespace))
 
 (begin-for-syntax
   (define-splicing-syntax-class :rhs

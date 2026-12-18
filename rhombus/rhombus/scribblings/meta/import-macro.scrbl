@@ -18,6 +18,17 @@
 }
 
 @doc(
+  ~meta
+  def impo_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(impo, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+}
+
+
+@doc(
   ~nonterminal:
     macro_patterns: expr.macro ~defn
 
@@ -91,17 +102,6 @@
           sub1
     rkt_sub1(rkt_add1(1))
 )
-
-}
-
-
-@doc(
-  ~meta
-  def impo_meta.space :: SpaceMeta
-){
-
- A compile-time value that identifies the same space as
- @rhombus(impo, ~space). See also @rhombus(SpaceMeta, ~annot).
 
 }
 

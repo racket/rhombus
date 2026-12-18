@@ -27,6 +27,20 @@ propagation than would normally take place at a function call.
 }
 
 @doc(
+  ~meta
+  def immediate_callee_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(immediate_callee, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
+
+@doc(
   ~nonterminal:
     prefix_macro_patterns: defn.macro ~defn
     statinfo_id: block id

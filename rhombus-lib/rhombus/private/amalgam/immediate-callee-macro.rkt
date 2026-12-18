@@ -18,6 +18,7 @@
                      "static-info-pack.rkt"
                      "syntax-wrap.rkt"
                      (for-syntax racket/base))
+         "space.rkt"
          "space-provide.rkt"
          "immediate-callee.rkt"
          "macro-macro.rkt"
@@ -33,7 +34,11 @@
 (begin-for-syntax
   (define-name-root immediate_callee_meta
     #:fields
-    (Parsed)))
+    (space
+     Parsed)))
+
+(define-for-syntax space
+  (space-syntax rhombus/immediate_callee))
 
 (define-identifier-syntax-definition-transformer macro
   rhombus/immediate_callee

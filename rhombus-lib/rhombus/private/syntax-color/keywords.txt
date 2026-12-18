@@ -35,6 +35,7 @@ check
 class
 class_and_interface_clause
 class_clause
+class_clause_meta
 class_meta
 compare_to
 compares_equal
@@ -58,6 +59,7 @@ described_as
 description
 div
 dot
+dot_meta
 dotted_identifier_parser
 each
 entry_point
@@ -88,6 +90,7 @@ final_when
 fold
 for
 for_clause
+for_clause_meta
 fun
 group_option_sequence
 guard
@@ -107,6 +110,7 @@ infix_predicate
 integer_division
 interface
 interface_clause
+interface_clause_meta
 interface_meta
 internal
 is_a
@@ -197,6 +201,8 @@ serializable
 skip_when
 space
 space_clause
+space_clause_meta
+space_meta
 space_meta_clause
 space_path
 static_info
@@ -208,6 +214,7 @@ stdout
 super
 syntax_class
 syntax_class_clause
+syntax_class_clause_meta
 syntax_meta
 syntax_parameter
 syntax_parameter_meta
@@ -225,6 +232,7 @@ use_static
 values
 veneer
 veneer_clause
+veneer_clause_meta
 veneer_meta
 when
 where

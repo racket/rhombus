@@ -17,6 +17,7 @@
                      "call-result-key.rkt"
                      "syntax-wrap.rkt"
                      (for-syntax racket/base))
+         "space.rkt"
          "space-provide.rkt"
          "entry-point.rkt"
          "macro-macro.rkt"
@@ -32,13 +33,17 @@
 (begin-for-syntax
   (define-name-root entry_point_meta
     #:fields
-    ([pack entry_point_meta.pack]
+    (space
+     [pack entry_point_meta.pack]
      [unpack entry_point_meta.unpack]
      [pack_shape entry_point_meta.pack_shape]
      [unpack_shape entry_point_meta.unpack_shape]
      Parsed
      Shape
      [Adjustment entry_point_meta.Adjustment])))
+
+(define-for-syntax space
+  (space-syntax rhombus/entry_point))
 
 (define-identifier-syntax-definition-transformer macro
   rhombus/entry_point

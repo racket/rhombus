@@ -20,6 +20,20 @@
 }
 
 @doc(
+  ~meta
+  def class_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(class, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
+
+@doc(
   space.transform class_clause
   space.transform interface_clause
   space.transform veneer_clause
@@ -30,6 +44,24 @@
  respectively.
 
 }
+
+@doc(
+  ~meta
+  def class_clause_meta.space :: SpaceMeta
+  def interface_clause_meta.space :: SpaceMeta
+  def veneer_clause_meta.space :: SpaceMeta
+){
+
+ Compile-time values that identify the same spaces as
+ @rhombus(class_clause, ~space), @rhombus(interface_clause, ~space),
+ and @rhombus(veneer_clause, ~space), respectively. See also
+ @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
 
 @doc(
   ~nonterminal:

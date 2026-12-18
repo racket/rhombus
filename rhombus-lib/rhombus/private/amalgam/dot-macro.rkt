@@ -2,25 +2,37 @@
 (begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require (for-syntax racket/base
                      syntax/parse/pre
+                     "name-root.rkt"
                      "group.rkt"
                      "pack.rkt"
                      (submod "syntax-object.rkt" for-quasiquote)
                      (only-in "static-info.rkt"
                               get-empty-static-infos))
+         "space.rkt"
          "space-provide.rkt"
          (submod "dot.rkt" for-dot-provider)
          "macro-macro.rkt"
          "wrap-expression.rkt"
          "repetition.rkt")
 
-(define+provide-space dot rhombus/dot
-  #:fields
-  (macro))
+(provide (for-syntax
+          (for-space rhombus/namespace
+                     dot_meta)))
 
 (module+ for-compose
   (provide (for-syntax wrap-dot-provider-transformer)))
 
-(define-for-syntax provider_key #'#%dot-provider)
+(define+provide-space dot rhombus/dot
+  #:fields
+  (macro))
+
+(begin-for-syntax
+  (define-name-root dot_meta
+    #:fields
+    (space)))
+
+(define-for-syntax space
+  (space-syntax rhombus/dot))
 
 (define-identifier-syntax-definition-transformer macro
   rhombus/dot

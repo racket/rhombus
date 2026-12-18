@@ -113,6 +113,7 @@ call_with_values
 dynamic
 error
 eval
+key_comp_meta
 print
 println
 repr

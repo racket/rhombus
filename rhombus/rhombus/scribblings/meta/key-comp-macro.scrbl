@@ -7,6 +7,29 @@
 @title{Map Configurations}
 
 @doc(
+  space.transform key_comp
+){
+
+ The @tech{space} for bindings of identifiers and operators that can
+ be used as @tech{map configurations}.
+
+}
+
+@doc(
+  ~meta
+  def key_comp_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(key_comp, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
+
+@doc(
   ~nonterminal:
     equals_func_expr: block expr
     hash_code_func_expr: block expr

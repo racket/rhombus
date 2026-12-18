@@ -3,19 +3,33 @@
 (require (for-syntax racket/base
                      syntax/parse/pre
                      enforest/proc-name
+                     "name-root.rkt"
                      "pack.rkt"
                      "macro-result.rkt"
                      (submod "interface-meta.rkt" for-static-info)
                      "syntax-wrap.rkt")
+         "space.rkt"
          "space-provide.rkt"
          "interface-clause.rkt"
          "macro-macro.rkt"
          "definition.rkt"
          "bounce-to-definition.rkt")
 
+(provide (for-syntax
+          (for-space rhombus/namespace
+                     interface_clause_meta)))
+
 (define+provide-space interface_clause rhombus/interface_clause
   #:fields
   (macro))
+
+(begin-for-syntax
+  (define-name-root interface_clause_meta
+    #:fields
+    (space)))
+
+(define-for-syntax space
+  (space-syntax rhombus/interface_clause))
 
 (define-identifier-syntax-definition-transformer macro
   rhombus/interface_clause

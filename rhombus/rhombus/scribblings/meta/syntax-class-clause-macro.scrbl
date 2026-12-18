@@ -20,6 +20,20 @@
 }
 
 @doc(
+  ~meta
+  def syntax_class_clause_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(syntax_class_clause, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
+
+@doc(
   ~nonterminal:
     prefix_macro_patterns: defn.macro ~defn
     body: block

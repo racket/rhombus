@@ -3,15 +3,29 @@
 (require (for-syntax racket/base
                      syntax/parse/pre
                      enforest/proc-name
+                     "name-root.rkt"
                      "pack.rkt"
                      "macro-result.rkt")
+         "space.rkt"
          "space-provide.rkt"
          "for-clause.rkt"
          "macro-macro.rkt")
 
+(provide (for-syntax
+          (for-space rhombus/namespace
+                     for_clause_meta)))
+
 (define+provide-space for_clause rhombus/for_clause
   #:fields
   (macro))
+
+(begin-for-syntax
+  (define-name-root for_clause_meta
+    #:fields
+    (space)))
+
+(define-for-syntax space
+  (space-syntax rhombus/for_clause))
 
 (define-identifier-syntax-definition-transformer macro
   rhombus/for_clause

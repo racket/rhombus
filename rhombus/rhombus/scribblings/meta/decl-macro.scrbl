@@ -25,9 +25,6 @@
  A compile-time value that identifies the same space as
  @rhombus(decl, ~space). See also @rhombus(SpaceMeta, ~annot).
 
- Unlike @rhombus(defn.macro), the @rhombus(~name_prefix) option is not
- supported, because a declaration cannot be nested in a namespace.
-
 }
 
 
@@ -41,6 +38,9 @@
  @deftech{declaration} positions, which are in
  a module or interactive position---the same places where
  @rhombus(meta) and @rhombus(module) are allowed, for example.
+
+ Unlike @rhombus(defn.macro), the @rhombus(~name_prefix) option is not
+ supported, because a declaration cannot be nested in a namespace.
 
 }
 

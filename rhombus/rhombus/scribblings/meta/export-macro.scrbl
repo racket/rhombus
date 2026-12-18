@@ -18,6 +18,17 @@
 }
 
 @doc(
+  ~meta
+  def expo_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(expo, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+}
+
+
+@doc(
   ~nonterminal:
     macro_patterns: expr.macro ~defn
 
@@ -83,17 +94,6 @@
     ~error:
       n.hello
 )
-
-}
-
-
-@doc(
-  ~meta
-  def expo_meta.space :: SpaceMeta
-){
-
- A compile-time value that identifies the same space as
- @rhombus(expo, ~space). See also @rhombus(SpaceMeta, ~annot).
 
 }
 

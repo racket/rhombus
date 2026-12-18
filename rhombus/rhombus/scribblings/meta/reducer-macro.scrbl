@@ -18,6 +18,17 @@
 }
 
 @doc(
+  ~meta
+  def reducer_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(reducer, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+}
+
+
+@doc(
   ~nonterminal:
     macro_patterns: expr.macro ~defn
     maybe_each: for
@@ -168,16 +179,6 @@
         values(i+k, j-k)
 
 )
-
-}
-
-@doc(
-  ~meta
-  def reducer_meta.space :: SpaceMeta
-){
-
- A compile-time value that identifies the same space as
- @rhombus(reducer, ~space). See also @rhombus(SpaceMeta, ~annot).
 
 }
 

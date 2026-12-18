@@ -40,6 +40,63 @@ forms create a new space along with its associated parser
 driver and macro-definitions forms.
 
 @doc(
+  space.transform space
+){
+
+ The @tech{space} for space names as created by
+ @rhombus(space.enforest) and @rhombus(space.transform).
+
+}
+
+@doc(
+  ~meta
+  def space_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(space, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
+
+@doc(
+  space.transform space_clause
+){
+
+ The @tech{space} for bindings of identifiers that implement
+ @rhombus(space.enforest) clauses.
+
+}
+
+@doc(
+  ~meta
+  def space_clause_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(space_clause, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
+
+@doc(
+  ~meta
+  space.transform space_meta_clause
+){
+
+ The @tech{space} for bindings of identifiers that implement
+ @rhombus(meta_namespace, ~space_clause) clauses.
+
+}
+
+
+@doc(
   ~nonterminal:
     space_id: block id
     meta_namespace_id: block id

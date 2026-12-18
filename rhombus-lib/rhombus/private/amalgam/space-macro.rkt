@@ -3,11 +3,13 @@
 (require (for-syntax racket/base
                      syntax/parse/pre
                      "space-meta-macro.rkt"
+                     "name-root.rkt"
                      "expose.rkt"
                      (only-in "static-info.rkt"
                               get-empty-static-infos)
                      (for-syntax racket/base))
          "provide.rkt"
+         "space.rkt"
          "space-provide.rkt"
          "name-root.rkt"
          "declaration.rkt"
@@ -27,17 +29,36 @@
           (for-spaces (rhombus/namespace
                        rhombus/space)
                       space_meta_clause)
-          (for-spaces (rhombus/annot)
-                       SpaceMeta)))
+          (for-space rhombus/namespace
+                     space_meta
+                     space_clause_meta)
+          (for-space rhombus/annot
+                     SpaceMeta)))
 
 (define+provide-space space rhombus/space
   #:fields
   (enforest
    transform))
 
+(begin-for-syntax
+  (define-name-root space_meta
+    #:fields
+    (space)))
+
+(define-for-syntax space
+  (space-syntax rhombus/space))
+
 (define+provide-space space_clause rhombus/space_clause
   #:fields
   ())
+
+(begin-for-syntax
+  (define-name-root space_clause_meta
+    #:fields
+    (space)))
+
+(define-for-syntax space_clause
+  (space-syntax rhombus/space_clause))
 
 (define-decl-syntax enforest
   (declaration-transformer

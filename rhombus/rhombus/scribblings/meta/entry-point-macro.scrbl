@@ -21,6 +21,20 @@
 }
 
 @doc(
+  ~meta
+  def entry_point_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(entry_point, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
+
+@doc(
   ~nonterminal:
     prefix_macro_patterns: defn.macro ~defn
     mode_id: block id

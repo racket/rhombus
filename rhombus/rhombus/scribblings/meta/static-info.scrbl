@@ -19,6 +19,19 @@
 
 }
 
+@doc(
+  ~meta
+  def statinfo_meta.space :: SpaceMeta
+){
+
+ A compile-time value that identifies the same space as
+ @rhombus(statinfo, ~space). See also @rhombus(SpaceMeta, ~annot).
+
+@(history:
+    ~added "1.1.0.4")
+
+}
+
 
 @doc(
   defn.macro '«statinfo.macro '$id':

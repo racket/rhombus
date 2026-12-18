@@ -3,19 +3,33 @@
 (require (for-syntax racket/base
                      syntax/parse/pre
                      enforest/proc-name
+                     "name-root.rkt"
                      "pack.rkt"
                      "macro-result.rkt"
                      (submod "veneer-meta.rkt" for-static-info)
                      "syntax-wrap.rkt")
+         "space.rkt"
          "space-provide.rkt"
          "veneer-clause.rkt"
          "macro-macro.rkt"
          "definition.rkt"
          "bounce-to-definition.rkt")
 
+(provide (for-syntax
+          (for-space rhombus/namespace
+                     veneer_clause_meta)))
+
 (define+provide-space veneer_clause rhombus/veneer_clause
   #:fields
   (macro))
+
+(begin-for-syntax
+  (define-name-root veneer_clause_meta
+    #:fields
+    (space)))
+
+(define-for-syntax space
+  (space-syntax rhombus/venner_clause))
 
 (define-identifier-syntax-definition-transformer macro
   rhombus/veneer_clause

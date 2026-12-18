@@ -2,8 +2,9 @@
 (begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require (for-syntax racket/base
                      syntax/parse/pre
-                     enforest/name-parse)
+                     "name-root.rkt")
          racket/mutability
+         "space.rkt"
          "space-provide.rkt"
          "definition.rkt"
          (submod "define-arity.rkt" for-info)
@@ -18,9 +19,11 @@
          "function-arity-key.rkt"
          "annotation-failure.rkt"
          "parse.rkt"
-         "key-comp-property.rkt"
-         "dotted-sequence-parse.rkt"
-         "../version-case.rkt")
+         "dotted-sequence-parse.rkt")
+
+(provide (for-syntax
+          (for-space rhombus/namespace
+                     key_comp_meta)))
 
 (module+ for-key-comp
   (provide (for-syntax build-key-comp)))
@@ -28,6 +31,14 @@
 (define+provide-space key_comp rhombus/key_comp
   #:fields
   (def))
+
+(begin-for-syntax
+  (define-name-root key_comp_meta
+    #:fields
+    (space)))
+
+(define-for-syntax space
+  (space-syntax rhombus/key_comp))
 
 (define-defn-syntax def
   (definition-transformer
