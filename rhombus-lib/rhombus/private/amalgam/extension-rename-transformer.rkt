@@ -28,4 +28,4 @@
                                    (extension-rename-transformer-alias? v)
                                    (extension-rename-transformer-id v)))))
   (and target
-       (relocate-id id (syntax-local-introduce target))))
+       (relocate-id id target)))

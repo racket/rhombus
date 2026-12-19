@@ -37,7 +37,7 @@
        (syntax-parse old-name-seq
          [(old-id:identifier)
           #'old-id]
-         [(~var old-name (:hier-name-seq in-name-root-space in-space name-path-op name-root-ref/maybe))
+         [(~var old-name (:hier-name-seq in-name-root-space in-space name-path-op name-root-ref/no-resolve))
           #:with () #'old-name.tail
           #'old-name.name]
          [_
@@ -86,9 +86,6 @@
                                                          (symbol->immutable-string (syntax-e new-name-name))
                                                          "."
                                                          (substring (symbol->immutable-string sym) (string-length prefix)))))
-                        ;; so that the rename transformer is skipped to avoid 'not-free-identifier=?
-                        (define target (or (extension-rename-transformer-alias-target id)
-                                           id))
                         (cons
                          ;; aliases can turn a tree of namespaces into a DAG,
                          ;; so gather all relevant "extends" for a given binding
@@ -97,7 +94,7 @@
                           space (datum->syntax new-name-name ext-sym new-name-name)
                           (list ((make-interned-syntax-introducer 'rhombus/namespace) new-name-name))
                           (lambda (extends)
-                            #`(maybe-extension-rename-transformer (quote-syntax #,target)
+                            #`(maybe-extension-rename-transformer (quote-syntax #,id)
                                                                   (quote-syntax #,extends)
                                                                   (quote #,alias?))))
                          (if (eq? space 'rhombus/namespace)
