@@ -24,6 +24,7 @@
          "maybe-key.rkt"
          "sequence-constructor-key.rkt"
          "realm.rkt"
+         "rhombus-primitive.rkt"
          "define-arity.rkt"
          "binding.rkt"
          (submod "literal.rkt" for-info)
@@ -212,6 +213,8 @@
                         get-readable-string-static-infos
                         convert-string-ci-compare-static-info))
 
+(void (set-primitive-contract! '(and/c string? (not/c immutable?)) "MutableString"))
+(void (set-primitive-contract! 'mutable-string? "MutableString"))
 (define-annotation-syntax MutableString
   (identifier-annotation mutable-string? #,(get-readable-string-static-infos)))
 

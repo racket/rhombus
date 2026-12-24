@@ -167,7 +167,7 @@ block:
 
 block:
   let p = Port.Input.open_string("abcdefg")
-  let str = String.make(10, Char"\0")
+  let str = String.make(10, Char"\0").copy()
   check p ~is_a Port.Input.Progress
   check p.peek_string_to(str) ~is 7
   check str[0] ~is Char"a"
@@ -175,10 +175,14 @@ block:
   check str[5] ~is Char"a"
   check p.peek_string_to(str, ~end: 5) ~is 5
   check p.peek_string_to(str, ~start: 1, ~end: 5) ~is 4
+  check p.peek_string_to("immutable") ~throws values("Port.Input.peek_string_to: " ++ error.annot_msg(),
+                                                     error.annot("MutableString").msg)
+  check p.read_string_to("immutable") ~throws values("Port.Input.read_string_to: " ++ error.annot_msg(),
+                                                     error.annot("MutableString").msg)
 
 block:
   let p = Port.Input.open_string("abcdefg")
-  let str = String.make(10, Char"x")
+  let str = String.make(10, Char"x").copy()
   check p.read_string_to(str, ~end: 1) ~is 1
   check str[0] ~is Char"a"
   check str[1] ~is Char"x"
