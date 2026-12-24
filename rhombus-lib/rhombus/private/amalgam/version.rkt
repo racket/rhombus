@@ -4,4 +4,4 @@
 (provide version)
 
 ;; keep in sync with package version at "../../../info.rkt"
-(define version "1.1.0.4")
+(define version "1.2")
