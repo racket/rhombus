@@ -34,6 +34,11 @@
  (void)
  (define error-module-path->string-handler (make-parameter (lambda (mp len) #f))))
 
+(meta-if-version-at-least
+ "9.2.0.3"
+ (void)
+ (define error-syntax->srcloc-handler (make-parameter (lambda (stx) #f))))
+
 (define-syntax (define-install!+params stx)
   (syntax-parse stx
     #:literals (void)
