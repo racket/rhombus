@@ -1,0 +1,7 @@
+#lang rhombus/static
+
+export:
+  make
+
+fun make(racket_version :: String, rhombus_version :: String) :: String:
+  "release=" ++ rhombus_version ++ ";" ++ "racket_version=" ++ racket_version

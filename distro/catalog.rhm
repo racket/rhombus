@@ -4,6 +4,7 @@ import:
   rhombus/version.Version
   lib("distro-build/repackage.rkt")
   "merge-catalog.rkt".#{merge-dir-catalog}
+  "config_mode.rhm"
 
 export:
   build_catalog
@@ -51,9 +52,9 @@ fun build_catalog(racket_version, rhombus_version :~ String, config_file):
     ~#{original-template}: "https://github.com/racket/rhombus.git?path=~a",
     ~#{default-author}: "mflatt@racket-lang.org",
     ~config: config_file,
-    ~#{config-mode}: "release=" ++ rhombus_version
+    ~#{config-mode}: config_mode.make(racket_version, rhombus_version)
   )
 
 module main:
   import "cmdline.rhm"
-  cmdline.parse(build_catalog, ~no_config: #true)
+  cmdline.parse(build_catalog)

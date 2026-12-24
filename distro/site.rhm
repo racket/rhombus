@@ -2,6 +2,7 @@
 import:
   net/url
   lib("distro-build/repackage.rkt")
+  "config_mode.rhm"
 
 export:
   build_site
@@ -9,7 +10,7 @@ export:
 fun build_site(racket_version, rhombus_version, config_file):
   repackage.#{assemble-site}(
     ~config: config_file,
-    ~#{config-mode}: "release=" ++ rhombus_version ++ ";" ++ "racket_version=" ++ racket_version,
+    ~#{config-mode}: config_mode.make(racket_version, rhombus_version),
     ~#{site-dest}: "compiled/repackage/site"
   )
 

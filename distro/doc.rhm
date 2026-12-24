@@ -2,6 +2,7 @@
 import:
   net/url
   lib("distro-build/repackage.rkt")
+  "config_mode.rhm"
 
 export:
   build_docs
@@ -11,7 +12,7 @@ fun build_docs(racket_version, rhombus_version :~ String, config_file):
     ~version: racket_version,
     ~catalogs: PairList[to_string(url.URL.from_path(Path("compiled/repackage/build/built/catalog/").to_absolute_path()))],
     ~config: config_file,
-    ~#{config-mode}: "release=" ++ rhombus_version
+    ~#{config-mode}: config_mode.make(racket_version, rhombus_version)
   )
 
 module main:

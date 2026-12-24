@@ -5,27 +5,72 @@ import:
     expose:
       #{add-routing-rules}
       #{redirect-prefix-routing-rule}
+  lib("s3-sync/web-config.rkt"):
+    expose:
+      #{web-gzip-min-size}
+      #{web-gzip-rx}
+      #{web-upload-metadata}
+      #{web-make-redirect-download}
+  lib("s3-sync/gzip.rkt"):
+    expose:
+      #{make-gzip-handlers}
+  lib("aws/s3.rkt"):
+    expose:
+      #{s3-host}
+      #{s3-scheme}
+  lib("aws/keys.rkt"):
+    expose:
+      #{aws-cli-profile}
+      #{credentials-from-file!}
   rhombus/version.Version
   rhombus/subprocess
   rhombus/cmdline
+  rhombus/rx open
+  net/url
 
 def config:
   cmdline.parse:
     cmdline.flag "--current"
 
-def rhombus_version:
+def rhombus_version :: String:
   Evaluator.instantiate(ModulePath'"rhombus-lib/rhombus/private/amalgam/version.rkt"', #'version)
 
 def site_dir = "compiled/repackage/site"
 def s3_bucket = "download.rhombus-lang.org"
 def s3_path = "releases/" ++ rhombus_version
 
-fun up(dir):
+def (call_with_gzip_file, gzip_content_encoding):
+  #{make-gzip-handlers}(#{web-gzip-rx}, ~#{min-size}: #{web-gzip-min-size})
+
+def installer_rx:
+  rx_in'"." ("tgz" || "sh" || "dmg" || "exe")'.handle
+
+def redirect_installer_links:
+  #{web-make-redirect-download}(installer_rx,
+                                url.URL.from_string("https://installer.rhombus-lang.org/releases/"
+                                                      ++ rhombus_version ++ "/installers/")
+                                  .to_handle())
+
+fun up(dir,
+       ~to: to_dir = dir,
+       ~redirect: redirect_links = #false,
+       ~bucket: bucket = s3_bucket,
+       ~link_mode: link_mode = #'error,
+       ~include_rx: include_rx = #false,
+       ~web: web = #true):
   #{s3-sync}(site_dir +/ dir,
-             s3_bucket,
-             s3_path ++ "/" ++ dir,
+             bucket,
+             s3_path ++ "/" ++ to_dir,
              ~#{upload?}: #true,
              ~jobs: 16,
+             ~retries: 5,
+             ~#{link-mode}: link_mode,
+             ~include: include_rx,
+             ~#{redirect-as-link}: redirect_links,
+             ~#{reduced-redundancy?}: web && #true,
+             ~#{make-call-with-input-file}: web && call_with_gzip_file,
+             ~#{get-content-encoding}: web && gzip_content_encoding,
+             ~#{upload-metadata}: (if web | #{web-upload-metadata} | {}),
              ~log: println)
 
 cond
@@ -46,11 +91,19 @@ cond
     up("pkgs")
     for (f in filesystem.files(site_dir)):
       let name = to_string(f)
-      when name is_a Version
+      when (name is_a Version) || filesystem.file_exists(site_dir +/ name)
       | up(name)
+    up("installers",
+       ~link_mode: #'redirects,
+       ~redirect: redirect_installer_links)
+    up("doc")
 
-    subprocess.run("rsync",
-                   "-avzhP",
-                   site_dir ++ "/",
-                   "shell.cs.utah.edu:/uusoc/facility/sys/www/www.cs.utah.edu/groups/plt/rhombus/" ++ rhombus_version)
-      .wait()
+    parameterize { #{s3-host}: "962df914efeadf62441a3fad253810ee.r2.cloudflarestorage.com",
+                   #{aws-cli-profile}: "r2",
+                   #{s3-scheme}: "https" }:
+      #{credentials-from-file!}() 
+      up("installers",
+         ~bucket: "rhombus",
+         ~link_mode: #'ignore,
+         ~include_rx: installer_rx,
+         ~web: #false)
