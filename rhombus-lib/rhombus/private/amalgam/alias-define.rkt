@@ -23,7 +23,7 @@
                                             old-name-seq
                                             new-name-name new-name-extends
                                             only-spaces except-spaces
-                                            #:alias? [alias? #t])
+                                            #:alias-extensions? [alias-extensions? #t])
   (apply
    append
    (for/list ([space-sym (in-list (or only-spaces
@@ -54,7 +54,7 @@
           (if (syntax-e new-name-extends)
               #`(make-extension-rename-transformer (quote-syntax #,old-id-in-space)
                                                    (quote-syntax #,new-name-extends)
-                                                   (quote #,alias?))
+                                                   #t)
               ;; a plain rename transformer would stop `free-identifier=?` at
               ;; an alias's `extension-rename-transformer`, so refer to the
               ;; transitive target
@@ -63,7 +63,7 @@
                                   old-id-in-space))))
           #:form stx)
          (cond
-           [(and alias?
+           [(and alias-extensions?
                  (eq? space-sym 'rhombus/namespace)
                  (extensible-name-root (list old-id-in-space)))
             => (lambda (list-name-root-id)
@@ -103,7 +103,7 @@
                           (lambda (extends)
                             #`(maybe-extension-rename-transformer (quote-syntax #,id)
                                                                   (quote-syntax #,extends)
-                                                                  (quote #,alias?))))
+                                                                  #t)))
                          (if (eq? space 'rhombus/namespace)
                              (ns-loop id* id)
                              null))))))

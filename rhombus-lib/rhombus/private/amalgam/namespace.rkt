@@ -99,7 +99,8 @@
                                                    (list id)
                                                    new-id (in-name-root-space (datum->syntax #f full-extends))
                                                    only-spaces except-spaces
-                                                   #:alias? #f)]
+                                                   #:alias-extensions? #f ; extensions already in exports
+                                                   )]
                          [(#:only space ...)
                           (loop #'() id (syntax->datum #'(space ...)) except-spaces)]
                          [(#:except space ...)

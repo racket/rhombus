@@ -452,39 +452,50 @@ check:
     #void
   ~throws "name to extend is not bound as a namespace"
 
-check:
-  import rhombus/meta open
-  namespace A:
-    export def x = 1
-  namespace B:
-    export:
-      only_space expr:
-        A.x
-  B.x
-  ~is 1
-
-check:
-  namespace E
-  def E.x = 1
-  namespace N
-  namespace ~extend N:
-    export E
-  N.E.x
-  ~is 1
-
 block:
-  namespace E
-  namespace ~extend E:
-    export def x = 1
-  namespace N
-  namespace ~extend N:
-    export E
-  namespace W:
-    export N
-  check:
-    E.x ~is 1
-    N.E.x ~is 1
-    W.N.E.x ~is 1
+  import rhombus/meta open
+  expr.macro 'is_equal $(x :: Name) $(y :: Name)':
+    '#%literal $(syntax_meta.equal_binding(x, y))'
+  block:
+    def x = 1
+    namespace A:
+      export x
+    check A.x ~is 1
+    check is_equal A.x x ~is #true
+  block:
+    namespace A:
+      export def x = 1
+    namespace B:
+      export:
+        only_space expr:
+          A.x
+    check B.x ~is 1
+    check is_equal B.x A.x ~is #true
+  block:
+    namespace E
+    def E.x = 1
+    namespace N
+    namespace ~extend N:
+      export E
+    check N.E.x ~is 1
+    check is_equal N.E.x E.x ~is #true
+  block:
+    namespace E
+    namespace ~extend E:
+      export def x = 1
+    namespace N
+    namespace ~extend N:
+      export E
+    namespace W:
+      export N
+    check:
+      E.x ~is 1
+      N.E.x ~is 1
+      W.N.E.x ~is 1
+    check:
+      is_equal N.E.x E.x ~is #true
+      is_equal W.N.E.x N.E.x ~is #true
+      is_equal W.N.E.x E.x ~is #true
 
 block:
   namespace ns1:

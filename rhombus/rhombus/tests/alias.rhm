@@ -341,23 +341,25 @@ block:
   namespace W
   alias 'W.y': 'S.y'
   alias 'z': 'W.y'
-  expr.macro 'do':
-    check:
-      syntax_meta.equal_binding('y', 'x') ~is #true
-      syntax_meta.equal_binding('N.y', 'y') ~is #true
-      syntax_meta.equal_binding('E.y', 'N.y') ~is #true
-      syntax_meta.equal_binding('S', 'E', namespace_meta.space) ~is #true
-      syntax_meta.equal_binding('S.y', 'E.y') ~is #true
-      syntax_meta.equal_binding('W.y', 'S.y') ~is #true
-      syntax_meta.equal_binding('z', 'W.y') ~is #true
-      syntax_meta.equal_binding('z', 'x') ~is #true
-    '#void'
-  do
+  expr.macro 'is_equal $(x :: Name) $(y :: Name)
+                $(pattern
+                  | '~namespace': field is_namespace = #true
+                  | '': field is_namespace = #false)':
+    '#%literal $(if !is_namespace
+                 | syntax_meta.equal_binding(x, y)
+                 | syntax_meta.equal_binding(x, y, namespace_meta.space))'
+  check:
+    is_equal y x ~is #true
+    is_equal N.y y ~is #true
+    is_equal E.y N.y ~is #true
+    is_equal S E ~namespace ~is #true
+    is_equal S.y E.y ~is #true
+    is_equal W.y S.y ~is #true
+    is_equal z W.y ~is #true
+    is_equal z x ~is #true
 
-// an alias of a dotted alias should be `free-identifier=?` to the
-// original binding; these checks are at run time (unlike the
-// `syntax_meta.equal_binding` checks above), so they continue to
-// fail with a compiled test module
+// an alias of a dotted alias should be the same binding as the
+// original binding
 block:
   import rhombus/meta open
   def x = 1
