@@ -25,8 +25,8 @@ text-editing libraries.
     constructor (
       data :: ObsOrValue.of(Any),
       draw :: #,(draw_DC) Any -> ~any,
-      ~mouse: mouse :: (KeyEvent, CanvasContext) -> ~any = Function.pass,
-      ~key: key :: (MouseEvent, CanvasContext) -> ~any = Function.pass,
+      ~mouse: mouse :: (MouseEvent, CanvasContext) -> ~any = Function.pass,
+      ~key: key :: (KeyEvent, CanvasContext) -> ~any = Function.pass,
       ~label: label :: ObsOrValue.of(maybe(View.LabelString)) = "canvas",
       ~style: style :: ObsOrValue.of(List.of(Canvas.Style)) = [],
       ~margin: margin :: ObsOrValue.of(View.Margin) = [0, 0],
