@@ -485,3 +485,34 @@ block:
     E.x ~is 1
     N.E.x ~is 1
     W.N.E.x ~is 1
+
+block:
+  namespace ns1:
+    export def x = 1
+    export def y = 2
+    export def z = 3
+  namespace ns2:
+    export ns1
+    export ns1.x
+  check ns2.x ~is 1
+  namespace ns3:
+    export ns2
+    export ns2.ns1.y
+  check ns3.y ~is 2
+  namespace ns4:
+    export ns3.ns2.ns1.z
+  check ns4.z ~is 3
+
+block:
+  namespace ns1
+  namespace ns2:
+    export ns1
+    export def ns1.x = 1
+  check ns2.x ~is 1
+  namespace ns3:
+    export ns2
+    export def ns2.ns1.y = 2
+  check ns3.y ~is 2
+  namespace ns4:
+    export def ns3.ns2.ns1.z = 3
+  check ns4.z ~is 3

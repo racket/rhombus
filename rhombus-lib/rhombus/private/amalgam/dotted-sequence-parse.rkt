@@ -1,6 +1,7 @@
 #lang racket/base
 (begin (require "../cpp.rkt") (declare-unsafe-cross-phase-persistent))
 (require (for-syntax racket/base
+                     racket/symbol
                      syntax/parse/pre
                      shrubbery/property
                      enforest/syntax-local
@@ -164,8 +165,7 @@
                                   ;; note that a chain of extension rename transformers is possible,
                                   ;; so that's why we have this check inside `syntax-local-value*`
                                   ;; instead of outside
-                                  (for/or ([extends-id (in-list (or (syntax->list (extension-rename-transformer-extends-ids v))
-                                                                    null))])
+                                  (for/or ([extends-id (in-list (syntax->list (extension-rename-transformer-extends-ids v)))])
                                     (free-identifier=? prefix extends-id))]
                                  [(portal-syntax? v)
                                   (define extends (portal-syntax->extends (portal-syntax-content v)))
@@ -185,9 +185,12 @@
      ;; operations. We don't recur to handle chains of rename transformer, because we're
      ;; only using this operation for `export` prefixing a definition, and we're interested
      ;; in the immediate definition.
-     (define prefix (string-append
-                     (symbol->string (syntax-e (car (syntax-e (extension-rename-transformer-extends-ids v)))))
-                     "."))
+     (define prefix (apply string-append
+                           (for/fold ([prefix-strs null])
+                                     ([extends-id (in-list (syntax->list (extension-rename-transformer-extends-ids v)))])
+                             (list* (symbol->immutable-string (syntax-e extends-id))
+                                    "."
+                                    prefix-strs))))
      (define full (symbol->string (syntax-e id)))
      (cond
        [(and ((string-length full) . > . (string-length prefix))
