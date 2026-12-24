@@ -51,9 +51,16 @@
         (cons
          (build-syntax-definition/maybe-extension
           space-sym new-name-name #'#f
-          #`(maybe-extension-rename-transformer (quote-syntax #,old-id-in-space)
-                                                (quote-syntax #,new-name-extends)
-                                                (quote #,alias?))
+          (if (syntax-e new-name-extends)
+              #`(make-extension-rename-transformer (quote-syntax #,old-id-in-space)
+                                                   (quote-syntax #,new-name-extends)
+                                                   (quote #,alias?))
+              ;; a plain rename transformer would stop `free-identifier=?` at
+              ;; an alias's `extension-rename-transformer`, so refer to the
+              ;; transitive target
+              #`(make-rename-transformer
+                 (quote-syntax #,(extension-rename-transformer-transitive-alias-target
+                                  old-id-in-space))))
           #:form stx)
          (cond
            [(and alias?

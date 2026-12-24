@@ -353,3 +353,40 @@ block:
       syntax_meta.equal_binding('z', 'x') ~is #true
     '#void'
   do
+
+// an alias of a dotted alias should be `free-identifier=?` to the
+// original binding; these checks are at run time (unlike the
+// `syntax_meta.equal_binding` checks above), so they continue to
+// fail with a compiled test module
+block:
+  import rhombus/meta open
+  def x = 1
+  alias 'y': 'x'
+  namespace N
+  alias 'N.y': 'y'
+  namespace E
+  alias 'E.y': 'N.y'
+  alias 'S': 'E'
+  namespace W
+  alias 'W.y': 'S.y'
+  alias 'z': 'W.y'
+  alias 'zz': 'E.y'
+  namespace M
+  alias 'M.z': 'z'
+  alias 'zzz': 'M.z'
+  expr.macro
+  | 'is_x $(bound_as expr_meta.space: 'x')': '#true'
+  | 'is_x $(_ :: Term)': '#false'
+  check z ~is 1
+  check zz ~is 1
+  check zzz ~is 1
+  check is_x x ~is #true
+  check is_x y ~is #true
+  check is_x N.y ~is #true
+  check is_x E.y ~is #true
+  check is_x S.y ~is #true
+  check is_x W.y ~is #true
+  check is_x z ~is #true
+  check is_x zz ~is #true
+  check is_x M.z ~is #true
+  check is_x zzz ~is #true

@@ -6,7 +6,8 @@
 (provide (struct-out extension-rename-transformer)
          make-extension-rename-transformer
          maybe-extension-rename-transformer
-         extension-rename-transformer-alias-target)
+         extension-rename-transformer-alias-target
+         extension-rename-transformer-transitive-alias-target)
 
 (struct extension-rename-transformer (id extends-ids alias?)
   #:property prop:rename-transformer (lambda (self)
@@ -29,3 +30,12 @@
                                    (extension-rename-transformer-id v)))))
   (and target
        (relocate-id id target)))
+
+;; Follows `extension-rename-transformer-alias-target` as far as possible,
+;; returning `id` itself if it does not refer to an alias
+(define (extension-rename-transformer-transitive-alias-target id)
+  (let loop ([prev-target id])
+    (define target (extension-rename-transformer-alias-target prev-target))
+    (if target
+        (loop (syntax-local-introduce target))
+        prev-target)))

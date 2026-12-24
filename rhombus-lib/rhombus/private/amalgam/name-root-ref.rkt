@@ -175,11 +175,7 @@
                             ;; For an `extension-rename-transformer` that is created for an alias,
                             ;; we directly resolve to the transitive target.  This way, we can
                             ;; skip the `prop:rename-transformer` to avoid 'not-free-identifier=?
-                            (let loop ([prev-target id])
-                              (define target (extension-rename-transformer-alias-target prev-target))
-                              (if target
-                                  (loop (syntax-local-introduce target))
-                                  prev-target))
+                            (extension-rename-transformer-transitive-alias-target id)
                             id)
                         tail)]))
            (syntax-parse stxes
